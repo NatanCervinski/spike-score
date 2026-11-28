@@ -11,7 +11,7 @@ em `design.md`.
 
 ## 2. Persistência: esquema e entidades
 
-- [ ] 2.1 Escrever migration Flyway V1 com as tabelas `matches` e `match_states` (colunas conforme design D4) e verificar que o backend sobe com `ddl-auto: validate` sem erros
+- [x] 2.1 Escrever migration Flyway V1 com as tabelas `matches` e `match_states` (colunas conforme design D4) e verificar que o backend sobe com `ddl-auto: validate` sem erros
 - [ ] 2.2 Implementar entidades JPA `Match` e `MatchState` com repositórios, e verificar com teste `@DataJpaTest` (Testcontainers) que salvar e buscar uma partida com estado funciona
 
 ## 3. Geração de PIN e código de espectador
