@@ -6,8 +6,8 @@ em `design.md`.
 
 ## 1. Scaffolding do backend
 
-- [ ] 1.1 Criar projeto Spring Boot 4.2.0 / Java 25 via Spring Initializr (Maven, deps: web, data-jpa, validation, flyway, postgresql, test; incluir Testcontainers) e verificar que `./mvnw -q compile` passa
-- [ ] 1.2 Criar `docker-compose.yml` na raiz com PostgreSQL 19 e `application.yml` apontando para ele, e verificar que `docker compose up -d` deixa o banco saudável (`pg_isready` responde)
+- [x] 1.1 Criar projeto Spring Boot 4.2.0 / Java 25 via Spring Initializr (Maven, deps: web, data-jpa, validation, flyway, postgresql, test; incluir Testcontainers) e verificar que `./mvnw -q compile` passa
+- [x] 1.2 Criar `docker-compose.yml` na raiz com PostgreSQL 19 e `application.yml` apontando para ele, e verificar que `docker compose up -d` deixa o banco saudável (`pg_isready` responde)
 
 ## 2. Persistência: esquema e entidades
 

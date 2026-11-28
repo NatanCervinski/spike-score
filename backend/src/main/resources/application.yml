@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: spike-score-backend
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/spikescore
+    username: spikescore
+    password: spikescore
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+server:
+  port: 8080

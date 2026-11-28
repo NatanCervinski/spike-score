@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:19
+    container_name: spikescore-db
+    environment:
+      POSTGRES_DB: spikescore
+      POSTGRES_USER: spikescore
+      POSTGRES_PASSWORD: spikescore
+    ports:
+      - "5432:5432"
+    volumes:
+      # imagens PG 18+ exigem o mount em /var/lib/postgresql (o PGDATA versionado
+      # fica em <mount>/19/docker); montar em /var/lib/postgresql/data é recusado
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spikescore -d spikescore"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+    # nome explícito para não colidir com o volume legado (spike-score_pgdata),
+    # que contém dados do PostgreSQL 16 do projeto antigo
+    name: spikescore_pgdata
