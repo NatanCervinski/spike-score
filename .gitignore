@@ -1,0 +1,36 @@
+# Java / Spring Boot
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Node / React
+node_modules/
+dist/
+*.local
+
+# Python / Lambdas
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+
+# Ambiente / segredos
+.env
+.env.*
+
+# IDE / SO
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Logs
+*.log

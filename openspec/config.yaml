@@ -1,0 +1,50 @@
+schema: spec-driven
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+context: |
+  Write all artifacts in Brazilian Portuguese.
+  Stack (pin these versions in designs and tasks; verified latest stable):
+  Java 25 (latest LTS), Spring Boot 4.2.0, React 19.3.1, Vite 8.4.0,
+  TypeScript 7.0.2, PostgreSQL 19, Terraform 1.17.2, AWS SDK for Java v2,
+  Node >= 24 for tooling.
+  Planned architecture: Spring Boot backend on ECS Fargate behind an ALB,
+  PostgreSQL for state, API Gateway WebSocket + Lambda for the spectator
+  real-time channel, React static frontend on S3/CloudFront, all infra in
+  Terraform, GitHub Actions with OIDC for CI/CD.
+  Domain: Spike Score is a real-time volleyball scoreboard. An administrator
+  controls scoring (points, sets, timeouts) authenticated by a match PIN;
+  spectators follow the live scoreboard via a short spectator code.
+  Volleyball rules: sets to 25 (win by 2), tie-break set to 15,
+  best-of-3 or best-of-5 formats, two timeouts per team per set.
+
+rules:
+  proposal:
+    - Keep proposals under 500 words
+    - Always state what is out of scope (non-goals)
+  tasks:
+    - Break tasks into chunks of max 2 hours
+    - One logical commit per task group
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
