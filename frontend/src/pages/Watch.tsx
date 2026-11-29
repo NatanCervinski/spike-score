@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import type { MatchState } from '../types'
 import { getMatchByCode } from '../api'
-import { VolleyballIcon } from '../components/VolleyballIcon'
 
 const STATUS_LABEL: Record<MatchState['status'], string> = {
-  CREATED: 'Agendada',
+  CREATED: 'Bola em jogo em breve',
   LIVE: 'Ao vivo',
   FINISHED: 'Encerrada',
+}
+
+function teamCode(name: string): string {
+  return name.trim().slice(0, 3).toUpperCase() || '---'
 }
 
 export function Watch() {
@@ -23,18 +26,29 @@ export function Watch() {
       setMatch(await getMatchByCode(code.trim().toUpperCase()))
     } catch {
       setMatch(null)
-      setError('Código não encontrado. Confira os 8 caracteres e tente de novo.')
+      setError('Esse código não bateu. São 8 caracteres — confere aí e tenta de novo.')
     } finally {
       setLoading(false)
     }
   }
 
+  const pips = Array.from(
+    { length: Math.max(1, match?.matchFormat ?? 1) },
+    (_, i) => i,
+  )
+
   return (
-    <div className="card">
+    <section className="page">
+      <div className="page-head">
+        <h2 className="page-title">Arquibancada</h2>
+        <p className="page-sub">Cola o código que o organizador mandou.</p>
+      </div>
+
       <form className="watch-form" onSubmit={handleSubmit}>
         <label className="field">
-          <span>Código da partida</span>
+          <span className="field-label">Código da partida</span>
           <input
+            className="field-input"
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             required
@@ -45,56 +59,77 @@ export function Watch() {
             spellCheck={false}
           />
         </label>
-        <div className="field">
-          <span aria-hidden="true">&nbsp;</span>
-          <button type="submit" className="btn-primary" disabled={loading}>
-            {loading ? '…' : 'Ver placar'}
-          </button>
-        </div>
+        <button type="submit" className="btn-solid" disabled={loading}>
+          {loading ? '…' : 'Ver'}
+        </button>
       </form>
 
       {error && <p className="error-note">{error}</p>}
 
       {match && (
-        <section className="scoreboard" aria-live="polite">
-          <div className="scoreboard-meta">
-            <span className={`status-pill ${match.status.toLowerCase()}`}>
+        <div className="scoreband" aria-live="polite">
+          <div className="scoreband-head">
+            <span className={`lamp ${match.status === 'LIVE' ? 'on' : ''}`}>
               {STATUS_LABEL[match.status]}
             </span>
-            <span className="set-info">
-              Set atual: {match.currentSet} · melhor de {match.matchFormat}
+            <span>
+              Set {match.currentSet} · melhor de {match.matchFormat}
             </span>
           </div>
 
-          <div className="team-row">
-            <span className="team-name">
-              {match.servingTeam === 'A' && (
-                <span className="serve-dot" title="Saque do time A">
-                  <VolleyballIcon size={16} />
-                </span>
-              )}
-              {match.teamAName}
-            </span>
-            <span className="team-score">{match.scoreA}</span>
+          <div className="scoreband-teams">
+            <div className="team-row a-side">
+              <div
+                className={`team-cell ${
+                  match.scoreA > match.scoreB ? 'lead' : ''
+                }`}
+              >
+                <span className="team-code">{teamCode(match.teamAName)}</span>
+                <span className="team-name">{match.teamAName}</span>
+                {match.servingTeam === 'A' && (
+                  <span className="serve-mark">Saque</span>
+                )}
+              </div>
+              <div className="score-cell">{match.scoreA}</div>
+            </div>
+
+            <div className="team-row b-side">
+              <div
+                className={`team-cell ${
+                  match.scoreB > match.scoreA ? 'lead' : ''
+                }`}
+              >
+                <span className="team-code">{teamCode(match.teamBName)}</span>
+                <span className="team-name">{match.teamBName}</span>
+                {match.servingTeam === 'B' && (
+                  <span className="serve-mark">Saque</span>
+                )}
+              </div>
+              <div className="score-cell">{match.scoreB}</div>
+            </div>
           </div>
 
-          <div className="team-row">
-            <span className="team-name">
-              {match.servingTeam === 'B' && (
-                <span className="serve-dot" title="Saque do time B">
-                  <VolleyballIcon size={16} />
-                </span>
-              )}
-              {match.teamBName}
+          <div className="scoreband-foot">
+            <span>
+              Sets {match.setsWonA} × {match.setsWonB}
             </span>
-            <span className="team-score">{match.scoreB}</span>
+            <span className="set-pips" aria-hidden="true">
+              {pips.map((i) => (
+                <span
+                  key={i}
+                  className={`set-pip ${
+                    i < match.setsWonA
+                      ? 'won-a'
+                      : i < match.setsWonA + match.setsWonB
+                        ? 'won-b'
+                        : ''
+                  }`}
+                />
+              ))}
+            </span>
           </div>
-
-          <p className="sets-line">
-            Sets: {match.setsWonA} × {match.setsWonB}
-          </p>
-        </section>
+        </div>
       )}
-    </div>
+    </section>
   )
 }

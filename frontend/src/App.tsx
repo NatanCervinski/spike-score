@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { CreateMatch } from './pages/CreateMatch'
 import { Watch } from './pages/Watch'
-import { VolleyballIcon } from './components/VolleyballIcon'
 import './App.css'
 
 type View = 'create' | 'watch'
@@ -11,36 +10,32 @@ function App() {
 
   return (
     <div className="app">
-      <header className="app-header">
-        <div className="brand">
-          <span className="brand-mark">
-            <VolleyballIcon size={26} />
-          </span>
-          <div className="brand-text">
-            <h1>Spike Score</h1>
-            <p>Placar de vôlei ao vivo</p>
-          </div>
+      <header className="topbar">
+        <div className="topbar-brand">
+          Spike<em>·</em>Score
         </div>
-        <nav className="seg-nav" aria-label="Navegação principal">
-          <button
-            className={view === 'create' ? 'active' : ''}
-            onClick={() => setView('create')}
-          >
-            Criar partida
-          </button>
-          <button
-            className={view === 'watch' ? 'active' : ''}
-            onClick={() => setView('watch')}
-          >
-            Acompanhar
-          </button>
-        </nav>
+        <div className="topbar-tag">Placar de vôlei ao vivo</div>
       </header>
 
-      <main className="app-main">{view === 'create' ? <CreateMatch /> : <Watch />}</main>
+      <nav className="channel-nav" aria-label="Navegação principal">
+        <button
+          className={view === 'create' ? 'active' : ''}
+          onClick={() => setView('create')}
+        >
+          Mesa de controle
+        </button>
+        <button
+          className={view === 'watch' ? 'active' : ''}
+          onClick={() => setView('watch')}
+        >
+          Arquibancada
+        </button>
+      </nav>
+
+      <main>{view === 'create' ? <CreateMatch /> : <Watch />}</main>
 
       <footer className="app-footer">
-        Java 25 · Spring Boot 4 · React 19
+        Java 25 · Spring Boot 4 · React 19 — feito com spec-driven dev
       </footer>
     </div>
   )

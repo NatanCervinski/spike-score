@@ -1,24 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap');
 
-/* Design tokens — identidade "tela de ginásio": fundo navy profundo,
-   acento amarelo Mikasa, azul de quadra como cor secundária. */
+/* Spike Score — "caderno de jogo": tema claro de papel frio, azul de
+   quadra como primário e amarelo-bola reservado ao que está acontecendo
+   AGORA (ao vivo, saque, vantagem no placar). Casa joga de azul,
+   visitante de grafite. */
+
 :root {
-  --bg: #0b0e1a;
-  --surface: #12172a;
-  --elevated: #1a2138;
-  --border: #26304f;
-  --text: #f2f5ff;
-  --text-dim: #9aa5c4;
-  --text-muted: #5d688a;
-  --accent: #ffd12e;
-  --accent-hover: #ffdc5c;
-  --accent-ink: #1a1600;
-  --court: #3d6bff;
-  --live: #3ecf8e;
-  --danger: #ff6b6b;
-  --radius: 14px;
-  --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --paper: #f7f8fa;
+  --surface: #ffffff;
+  --line: #dde3ea;
+  --ink: #101828;
+  --ink-dim: #4a5568;
+  --ink-muted: #8a94a6;
+  --blue: #0b5fff;
+  --blue-deep: #0047cc;
+  --blue-wash: #eef3ff;
+  --signal: #ffc800;
+  --signal-wash: #fff7d6;
+  --danger: #d92d20;
+  --radius: 6px;
+  --font-board: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-text: 'Barlow', system-ui, sans-serif;
 }
 
 * {
@@ -27,14 +29,16 @@
   box-sizing: border-box;
 }
 
+html {
+  background: var(--paper);
+}
+
 body {
-  font-family: var(--font-display);
-  background:
-    radial-gradient(1200px 500px at 50% -10%, rgba(61, 107, 255, 0.14), transparent 60%),
-    var(--bg);
-  color: var(--text);
+  font-family: var(--font-text);
+  color: var(--ink);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+  background: var(--paper);
 }
 
 #root {
@@ -48,22 +52,21 @@ button {
   cursor: pointer;
 }
 
-input,
-select {
+input {
   font-family: inherit;
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--signal);
+  color: var(--ink);
 }
 
-@keyframes pulse {
+@keyframes led-blink {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+  50% { opacity: 0.3; }
 }
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
+@keyframes board-in {
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
