@@ -29,14 +29,14 @@ em `design.md`.
 
 ## 5. Frontend mínimo
 
-- [ ] 5.1 Criar projeto Vite 8 + React 19 + TypeScript 7 com proxy de dev para o backend e verificar que `npm run dev` sobe e o proxy alcança a API
-- [ ] 5.2 Implementar tela de criação de partida (form com times e formato; ao criar, exibe PIN de admin e código de espectador) e verificar manualmente que o fluxo completo funciona contra o backend local
-- [ ] 5.3 Implementar tela de acompanhamento por código (busca estado estático; mostra mensagem clara para código inexistente) e verificar manualmente os dois casos contra o backend local
+- [x] 5.1 Criar projeto Vite 8 + React 19 + TypeScript 7 com proxy de dev para o backend e verificar que `npm run dev` sobe e o proxy alcança a API
+- [x] 5.2 Implementar tela de criação de partida (form com times e formato; ao criar, exibe PIN de admin e código de espectador) e verificar manualmente que o fluxo completo funciona contra o backend local
+- [x] 5.3 Implementar tela de acompanhamento por código (busca estado estático; mostra mensagem clara para código inexistente) e verificar manualmente os dois casos contra o backend local
 
 ## 6. Verificação de integração
 
-- [ ] 6.1 Subir `docker compose` + backend e exercitar os seis endpoints com `curl` seguindo cada cenário de `specs/match-lifecycle/spec.md`, verificando que todos passam
-- [ ] 6.2 Atualizar o README com as instruções de execução end-to-end (compose + backend + frontend) e verificar que um terceiro consegue rodar o sistema seguindo apenas o README
+- [x] 6.1 Subir `docker compose` + backend e exercitar os seis endpoints com `curl` seguindo cada cenário de `specs/match-lifecycle/spec.md`, verificando que todos passam
+- [x] 6.2 Atualizar o README com as instruções de execução end-to-end (compose + backend + frontend) e verificar que um terceiro consegue rodar o sistema seguindo apenas o README
 
 ## Workflow follow-up
 

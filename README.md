@@ -47,10 +47,31 @@ proposta, seu design e seus passos de implementação rastreáveis.
 ## Estrutura
 
 ```
-backend/    # Spring Boot (Java 21+) — ainda não criado
-frontend/   # React + Vite + TypeScript — ainda não criado
-infra/      # Terraform — ainda não criado
+backend/    # Spring Boot 4.2 (Java 25): API REST da partida
+frontend/   # React 19 + Vite 8 + TypeScript 7: telas de criar e acompanhar
+infra/      # Terraform — ainda não criado (fase de infra AWS)
 openspec/   # specs vivas e changes (fonte da verdade do processo)
+```
+
+## Como rodar
+
+Pré-requisitos: JDK 25 (SDKMAN: `sdk install java 25-tem`), Docker e Node >= 24.
+
+```bash
+# 1. Banco de dados (PostgreSQL 19)
+docker compose up -d
+
+# 2. Backend (porta 8080)
+cd backend && ./mvnw spring-boot:run
+
+# 3. Frontend (porta 5173, com proxy /api -> 8080)
+cd frontend && npm install && npm run dev
+```
+
+Testes do backend (Testcontainers, não precisa do compose):
+
+```bash
+cd backend && ./mvnw test
 ```
 
 ## Roadmap
