@@ -74,6 +74,19 @@ Testes do backend (Testcontainers, não precisa do compose):
 cd backend && ./mvnw test
 ```
 
+## Jogando uma partida
+
+1. **Criar** — aba "Criar": informe os times e o formato. Anote o código da
+   galera (para os espectadores) e o seu PIN.
+2. **Controlar** — aba "Painel": entre com o id da partida e o PIN. Os botões
+   pontuam, pedem tempo (2 por set) e desfazem o último lance.
+3. **Assistir** — aba "Arquibancada": qualquer pessoa com o código acompanha o
+   placar e o histórico de sets.
+
+Regras oficiais (sets a 25, decisivo a 15, vantagem de 2) vivem isoladas em
+`ScoringRules` e são **congeladas por partida** na criação — uma mudança de
+regulamento não afeta partidas em andamento nem exige mexer no motor.
+
 ## Roadmap
 
 1. Ciclo de vida da partida (criação, PIN de admin, código de espectador)

@@ -32,11 +32,6 @@ export function Watch() {
     }
   }
 
-  const pips = Array.from(
-    { length: Math.max(1, match?.matchFormat ?? 1) },
-    (_, i) => i,
-  )
-
   return (
     <section className="page">
       <div className="page-head">
@@ -113,20 +108,11 @@ export function Watch() {
             <span>
               Sets {match.setsWonA} × {match.setsWonB}
             </span>
-            <span className="set-pips" aria-hidden="true">
-              {pips.map((i) => (
-                <span
-                  key={i}
-                  className={`set-pip ${
-                    i < match.setsWonA
-                      ? 'won-a'
-                      : i < match.setsWonA + match.setsWonB
-                        ? 'won-b'
-                        : ''
-                  }`}
-                />
-              ))}
-            </span>
+            {match.sets.length > 0 && (
+              <span className="history-line" aria-label="Histórico de sets">
+                {match.sets.map((s) => `${s.scoreA}×${s.scoreB}`).join(' · ')}
+              </span>
+            )}
           </div>
         </div>
       )}

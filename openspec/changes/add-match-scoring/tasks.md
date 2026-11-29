@@ -29,13 +29,13 @@ o eixo: D1–D4).
 
 ## 5. Frontend: painel do admin e histórico de sets
 
-- [ ] 5.1 Implementar o painel de controle (entrada de id + PIN uma vez; botões de ponto A/B, timeout e desfazer com estado refletido) e verificar o fluxo manual contra o backend local
-- [ ] 5.2 Implementar na arquibancada a exibição do histórico de sets ("25×23 · 15×13") além do placar atual, e verificar o fluxo manual contra o backend local
+- [x] 5.1 Implementar o painel de controle (entrada de id + PIN uma vez; botões de ponto A/B, timeout e desfazer com estado refletido) e verificar o fluxo manual contra o backend local
+- [x] 5.2 Implementar na arquibancada a exibição do histórico de sets ("25×23 · 15×13") além do placar atual, e verificar o fluxo manual contra o backend local
 
 ## 6. Verificação de integração
 
-- [ ] 6.1 Subir compose + backend e exercitar com `curl` um jogo completo de melhor de 3 (criar, iniciar, pontos até fechar dois sets 25×23 e 25×20, timeout em cada set, um undo, fim em `FINISHED`), verificando cada cenário de `specs/match-scoring/spec.md`
-- [ ] 6.2 Atualizar o README com o fluxo do painel do admin e verificar que as instruções funcionam como escritas
+- [x] 6.1 Subir compose + backend e exercitar com `curl` um jogo completo de melhor de 3 (criar, iniciar, pontos até fechar dois sets 25×23 e 25×20, timeout em cada set, um undo, fim em `FINISHED`), verificando cada cenário de `specs/match-scoring/spec.md`
+- [x] 6.2 Atualizar o README com o fluxo do painel do admin e verificar que as instruções funcionam como escritas
 
 ## Workflow follow-up
 

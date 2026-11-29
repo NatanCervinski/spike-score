@@ -4,6 +4,12 @@ export interface CreatedMatch {
   adminPin: string
 }
 
+export interface SetScore {
+  set: number
+  scoreA: number
+  scoreB: number
+}
+
 export interface MatchState {
   id: number
   teamAName: string
@@ -18,4 +24,5 @@ export interface MatchState {
   timeoutsA: number
   timeoutsB: number
   servingTeam: string | null
+  sets: SetScore[]
 }

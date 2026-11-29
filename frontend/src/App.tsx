@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { CreateMatch } from './pages/CreateMatch'
+import { ControlPanel } from './pages/ControlPanel'
 import { Watch } from './pages/Watch'
 import './App.css'
 
-type View = 'create' | 'watch'
+type View = 'create' | 'control' | 'watch'
 
 function App() {
   const [view, setView] = useState<View>('create')
@@ -22,7 +23,13 @@ function App() {
           className={view === 'create' ? 'active' : ''}
           onClick={() => setView('create')}
         >
-          Mesa de controle
+          Criar
+        </button>
+        <button
+          className={view === 'control' ? 'active' : ''}
+          onClick={() => setView('control')}
+        >
+          Painel
         </button>
         <button
           className={view === 'watch' ? 'active' : ''}
@@ -32,7 +39,15 @@ function App() {
         </button>
       </nav>
 
-      <main>{view === 'create' ? <CreateMatch /> : <Watch />}</main>
+      <main>
+        {view === 'create' ? (
+          <CreateMatch />
+        ) : view === 'control' ? (
+          <ControlPanel />
+        ) : (
+          <Watch />
+        )}
+      </main>
 
       <footer className="app-footer">
         Java 25 · Spring Boot 4 · React 19 — feito com spec-driven dev

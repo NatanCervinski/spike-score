@@ -134,6 +134,8 @@ class MatchScoringApiTest {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         assertThat(json).contains("\"status\":\"FINISHED\"");
+        JsonNode finalState = mapper.readTree(json);
+        assertThat(finalState.get("finishedAt").isNull()).isFalse();
 
         score(m, "A").andExpect(status().isConflict());
 

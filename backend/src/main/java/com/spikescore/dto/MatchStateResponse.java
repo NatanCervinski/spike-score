@@ -20,7 +20,8 @@ public record MatchStateResponse(
         int timeoutsA,
         int timeoutsB,
         String servingTeam,
-        List<SetScore> sets
+        List<SetScore> sets,
+        java.time.Instant finishedAt
 ) {
     public static MatchStateResponse from(Match match, MatchState state, List<SetScore> sets) {
         return new MatchStateResponse(
@@ -37,7 +38,8 @@ public record MatchStateResponse(
                 state.getTimeoutsA(),
                 state.getTimeoutsB(),
                 state.getServingTeam(),
-                sets
+                sets,
+                match.getFinishedAt()
         );
     }
 }
