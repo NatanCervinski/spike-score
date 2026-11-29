@@ -6,26 +6,26 @@ o eixo: D1–D4).
 
 ## 1. Persistência: Flyway V2 e entidades de evento
 
-- [ ] 1.1 Escrever migration V2 (tabela `match_events`, colunas `rules_snapshot` em `matches`, `sides_swapped` e `set_scores` em `match_states`) e verificar que o backend sobe com `ddl-auto: validate`
-- [ ] 1.2 Implementar entidade `MatchEvent` e estender `Match`/`MatchState` com os novos campos, e verificar com teste `@DataJpaTest` que gravar e listar eventos por partida funciona
+- [x] 1.1 Escrever migration V2 (tabela `match_events`, colunas `rules_snapshot` em `matches`, `sides_swapped` e `set_scores` em `match_states`) e verificar que o backend sobe com `ddl-auto: validate`
+- [x] 1.2 Implementar entidade `MatchEvent` e estender `Match`/`MatchState` com os novos campos, e verificar com teste `@DataJpaTest` que gravar e listar eventos por partida funciona
 
 ## 2. Regras como dados
 
-- [ ] 2.1 Implementar o record `ScoringRules` e o `ScoringRulesProvider` (regras vigentes por formato), e verificar com testes unitários puros que os parâmetros oficiais são produzidos (25/15/2/2/8, sets para vencer por formato)
-- [ ] 2.2 Implementar (de)serialização do snapshot com tolerância a novos campos, e verificar com teste que snapshot antigo sem campo novo desserializa com default
+- [x] 2.1 Implementar o record `ScoringRules` e o `ScoringRulesProvider` (regras vigentes por formato), e verificar com testes unitários puros que os parâmetros oficiais são produzidos (25/15/2/2/8, sets para vencer por formato)
+- [x] 2.2 Implementar (de)serialização do snapshot com tolerância a novos campos, e verificar com teste que snapshot antigo sem campo novo desserializa com default
 
 ## 3. Motor puro e eventos tipados
 
-- [ ] 3.1 Implementar hierarquia selada `MatchEventType` com serialização para string canônica, e verificar testes unitários de ida e volta de cada tipo
-- [ ] 3.2 Implementar `ScoringEngine` puro (sem Spring/JPA) recebendo `ScoringRules` e produzindo eventos, e verificar com testes unitários os cenários: ponto e sacador, 25×23 encerra, 25×24 não encerra, 26×24 encerra, set decisivo a 15, troca de lado aos 8 no decisivo, vitória da partida ao atingir sets necessários, cota de 2 timeouts por set
-- [ ] 3.3 Implementar o projector que deriva `MatchState` reaplicando eventos ativos pelas regras do snapshot, e verificar com testes unitários que replay após `POINT_A` + `POINT_B` reproduz o estado incremental
+- [x] 3.1 Implementar hierarquia selada `MatchEventType` com serialização para string canônica, e verificar testes unitários de ida e volta de cada tipo
+- [x] 3.2 Implementar `ScoringEngine` puro (sem Spring/JPA) recebendo `ScoringRules` e produzindo eventos, e verificar com testes unitários os cenários: ponto e sacador, 25×23 encerra, 25×24 não encerra, 26×24 encerra, set decisivo a 15, troca de lado aos 8 no decisivo, vitória da partida ao atingir sets necessários, cota de 2 timeouts por set
+- [x] 3.3 Implementar o projector que deriva `MatchState` reaplicando eventos ativos pelas regras do snapshot, e verificar com testes unitários que replay após `POINT_A` + `POINT_B` reproduz o estado incremental
 
 ## 4. API de pontuação
 
-- [ ] 4.1 Implementar `POST /api/matches/{id}/score` com PIN e guarda de status `LIVE`, e verificar com testes MockMvc os casos 200, 403, 409 e a transição completa de set
-- [ ] 4.2 Implementar `POST /api/matches/{id}/timeout` com cota por set, e verificar com testes MockMvc os casos 200, 409 na cota esgotada e reinício da contagem no set seguinte
-- [ ] 4.3 Implementar `POST /api/matches/{id}/undo` (marca último evento ativo como desfeito e re-deriva o estado), e verificar com testes MockMvc os casos 200 e 409 sem ações
-- [ ] 4.4 Verificar com teste de integração que a partida usa o snapshot congelado: criar partida, alterar o provider para regras "futuras" diferentes, pontuar e confirmar que os parâmetros antigos valem
+- [x] 4.1 Implementar `POST /api/matches/{id}/score` com PIN e guarda de status `LIVE`, e verificar com testes MockMvc os casos 200, 403, 409 e a transição completa de set
+- [x] 4.2 Implementar `POST /api/matches/{id}/timeout` com cota por set, e verificar com testes MockMvc os casos 200, 409 na cota esgotada e reinício da contagem no set seguinte
+- [x] 4.3 Implementar `POST /api/matches/{id}/undo` (marca último evento ativo como desfeito e re-deriva o estado), e verificar com testes MockMvc os casos 200 e 409 sem ações
+- [x] 4.4 Verificar com teste de integração que a partida usa o snapshot congelado: criar partida, alterar o provider para regras "futuras" diferentes, pontuar e confirmar que os parâmetros antigos valem
 
 ## 5. Frontend: painel do admin e histórico de sets
 
