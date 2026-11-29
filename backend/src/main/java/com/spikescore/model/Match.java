@@ -36,6 +36,9 @@ public class Match {
     @Column(name = "finished_at")
     private Instant finishedAt;
 
+    @Column(name = "rules_snapshot", columnDefinition = "text")
+    private String rulesSnapshot;
+
     protected Match() {}
 
     public Match(String teamAName, String teamBName, short matchFormat,
@@ -71,4 +74,7 @@ public class Match {
 
     public Instant getFinishedAt() { return finishedAt; }
     public void setFinishedAt(Instant finishedAt) { this.finishedAt = finishedAt; }
+
+    public String getRulesSnapshot() { return rulesSnapshot; }
+    public void setRulesSnapshot(String rulesSnapshot) { this.rulesSnapshot = rulesSnapshot; }
 }

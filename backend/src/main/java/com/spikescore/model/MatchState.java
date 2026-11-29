@@ -34,6 +34,12 @@ public class MatchState {
     @Column(name = "serving_team", length = 1)
     private String servingTeam;
 
+    @Column(name = "sides_swapped", nullable = false)
+    private boolean sidesSwapped = false;
+
+    @Column(name = "set_scores", nullable = false, columnDefinition = "text")
+    private String setScores = "[]";
+
     protected MatchState() {}
 
     public MatchState(Long matchId) {
@@ -65,4 +71,10 @@ public class MatchState {
 
     public String getServingTeam() { return servingTeam; }
     public void setServingTeam(String servingTeam) { this.servingTeam = servingTeam; }
+
+    public boolean isSidesSwapped() { return sidesSwapped; }
+    public void setSidesSwapped(boolean sidesSwapped) { this.sidesSwapped = sidesSwapped; }
+
+    public String getSetScores() { return setScores; }
+    public void setSetScores(String setScores) { this.setScores = setScores; }
 }
