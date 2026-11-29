@@ -2,9 +2,14 @@ package com.spikescore.service;
 
 import com.spikescore.dto.*;
 import com.spikescore.model.Match;
+import com.spikescore.model.MatchEvent;
 import com.spikescore.model.MatchState;
+import com.spikescore.repository.MatchEventRepository;
 import com.spikescore.repository.MatchRepository;
 import com.spikescore.repository.MatchStateRepository;
+import com.spikescore.scoring.RulesSnapshotCodec;
+import com.spikescore.scoring.ScoringRulesProvider;
+import com.spikescore.scoring.SetScoreHistory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,20 +26,32 @@ public class MatchService {
 
     private final MatchRepository matchRepository;
     private final MatchStateRepository stateRepository;
+    private final MatchEventRepository eventRepository;
     private final SpectatorCodeGenerator codeGenerator;
     private final AdminPinGenerator pinGenerator;
     private final PinHasher pinHasher;
+    private final ScoringRulesProvider rulesProvider;
+    private final RulesSnapshotCodec rulesCodec;
+    private final SetScoreHistory setScoreHistory;
 
     public MatchService(MatchRepository matchRepository,
                         MatchStateRepository stateRepository,
+                        MatchEventRepository eventRepository,
                         SpectatorCodeGenerator codeGenerator,
                         AdminPinGenerator pinGenerator,
-                        PinHasher pinHasher) {
+                        PinHasher pinHasher,
+                        ScoringRulesProvider rulesProvider,
+                        RulesSnapshotCodec rulesCodec,
+                        SetScoreHistory setScoreHistory) {
         this.matchRepository = matchRepository;
         this.stateRepository = stateRepository;
+        this.eventRepository = eventRepository;
         this.codeGenerator = codeGenerator;
         this.pinGenerator = pinGenerator;
         this.pinHasher = pinHasher;
+        this.rulesProvider = rulesProvider;
+        this.rulesCodec = rulesCodec;
+        this.setScoreHistory = setScoreHistory;
     }
 
     @Transactional
@@ -54,6 +71,11 @@ public class MatchService {
                 request.matchFormat().shortValue(),
                 pinHasher.hash(adminPin),
                 spectatorCode);
+        // regras congeladas: a partida inteira joga com os parâmetros vigentes
+        // no momento da criação, mesmo que o regulamento mude depois
+        match.setRulesSnapshot(rulesCodec.serialize(
+                rulesProvider.currentRules(request.matchFormat()),
+                ScoringRulesProvider.CURRENT_VERSION));
         matchRepository.save(match);
 
         stateRepository.save(new MatchState(match.getId()));
@@ -73,7 +95,7 @@ public class MatchService {
     public MatchStateResponse getMatchState(Long matchId, String pin) {
         Match match = findMatch(matchId);
         validatePin(match, pin);
-        return MatchStateResponse.from(match, findState(matchId));
+        return responseFrom(match, findState(matchId));
     }
 
     @Transactional(readOnly = true)
@@ -81,7 +103,7 @@ public class MatchService {
         Match match = matchRepository.findBySpectatorCode(spectatorCode)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Partida não encontrada"));
-        return MatchStateResponse.from(match, findState(match.getId()));
+        return responseFrom(match, findState(match.getId()));
     }
 
     @Transactional
@@ -98,10 +120,17 @@ public class MatchService {
         matchRepository.save(match);
 
         MatchState state = findState(matchId);
-        state.setServingTeam("A"); // time A saca primeiro
+        state.setServingTeam("A");
         stateRepository.save(state);
+        // âncora do replay: sem este evento, desfazer o primeiro ponto
+        // perderia o sacador inicial (estado derivado precisa de evento)
+        eventRepository.save(new MatchEvent(matchId, "INITIAL_SERVE_A", null, (short) 1));
 
-        return MatchStateResponse.from(match, state);
+        return responseFrom(match, state);
+    }
+
+    private MatchStateResponse responseFrom(Match match, MatchState state) {
+        return MatchStateResponse.from(match, state, setScoreHistory.read(state));
     }
 
     private Match findMatch(Long matchId) {

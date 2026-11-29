@@ -2,6 +2,9 @@ package com.spikescore.dto;
 
 import com.spikescore.model.Match;
 import com.spikescore.model.MatchState;
+import com.spikescore.scoring.SetScore;
+
+import java.util.List;
 
 public record MatchStateResponse(
         Long id,
@@ -16,9 +19,10 @@ public record MatchStateResponse(
         int setsWonB,
         int timeoutsA,
         int timeoutsB,
-        String servingTeam
+        String servingTeam,
+        List<SetScore> sets
 ) {
-    public static MatchStateResponse from(Match match, MatchState state) {
+    public static MatchStateResponse from(Match match, MatchState state, List<SetScore> sets) {
         return new MatchStateResponse(
                 match.getId(),
                 match.getTeamAName(),
@@ -32,7 +36,8 @@ public record MatchStateResponse(
                 state.getSetsWonB(),
                 state.getTimeoutsA(),
                 state.getTimeoutsB(),
-                state.getServingTeam()
+                state.getServingTeam(),
+                sets
         );
     }
 }

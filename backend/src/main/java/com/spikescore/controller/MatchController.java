@@ -4,6 +4,8 @@ import com.spikescore.dto.CreateMatchRequest;
 import com.spikescore.dto.CreateMatchResponse;
 import com.spikescore.dto.MatchListItem;
 import com.spikescore.dto.MatchStateResponse;
+import com.spikescore.dto.TeamRequest;
+import com.spikescore.service.MatchScoringService;
 import com.spikescore.service.MatchService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -16,9 +18,11 @@ import java.util.List;
 public class MatchController {
 
     private final MatchService matchService;
+    private final MatchScoringService scoringService;
 
-    public MatchController(MatchService matchService) {
+    public MatchController(MatchService matchService, MatchScoringService scoringService) {
         this.matchService = matchService;
+        this.scoringService = scoringService;
     }
 
     @PostMapping
@@ -47,5 +51,25 @@ public class MatchController {
     public MatchStateResponse startMatch(@PathVariable Long id,
                                          @RequestHeader(value = "X-Match-Pin", required = false) String pin) {
         return matchService.startMatch(id, pin);
+    }
+
+    @PostMapping("/{id}/score")
+    public MatchStateResponse scorePoint(@PathVariable Long id,
+                                         @RequestHeader(value = "X-Match-Pin", required = false) String pin,
+                                         @Valid @RequestBody TeamRequest request) {
+        return scoringService.scorePoint(id, pin, request.team());
+    }
+
+    @PostMapping("/{id}/timeout")
+    public MatchStateResponse callTimeout(@PathVariable Long id,
+                                          @RequestHeader(value = "X-Match-Pin", required = false) String pin,
+                                          @Valid @RequestBody TeamRequest request) {
+        return scoringService.callTimeout(id, pin, request.team());
+    }
+
+    @PostMapping("/{id}/undo")
+    public MatchStateResponse undo(@PathVariable Long id,
+                                   @RequestHeader(value = "X-Match-Pin", required = false) String pin) {
+        return scoringService.undoLast(id, pin);
     }
 }
