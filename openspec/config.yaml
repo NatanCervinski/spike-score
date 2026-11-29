@@ -18,6 +18,14 @@ context: |
   spectators follow the live scoreboard via a short spectator code.
   Volleyball rules: sets to 25 (win by 2), tie-break set to 15,
   best-of-3 or best-of-5 formats, two timeouts per team per set.
+  Java 25 conventions (apply when porting legacy Java 21 code): prefer
+  virtual threads for concurrent fan-out, record patterns and pattern
+  matching in switch for domain logic, sequenced collections
+  (getFirst/getLast/reversed), stream gatherers where they simplify
+  aggregation, and unnamed variables where they aid readability.
+  Do NOT use String Templates (removed from the JDK after 23) and do NOT
+  use preview/incubating features (structured concurrency, scoped values)
+  in production code.
 
 rules:
   proposal:
