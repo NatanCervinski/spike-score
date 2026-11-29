@@ -20,7 +20,6 @@ class SpectatorCodeGeneratorTest {
         for (int i = 0; i < 1000; i++) {
             String code = generator.generate();
             assertThat(code).hasSize(SpectatorCodeGenerator.CODE_LENGTH);
-            assertThat(code).containsOnlyOnce("");
             for (char c : code.toCharArray()) {
                 assertThat(SpectatorCodeGenerator.ALPHABET).contains(String.valueOf(c));
             }

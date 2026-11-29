@@ -12,20 +12,20 @@ em `design.md`.
 ## 2. Persistência: esquema e entidades
 
 - [x] 2.1 Escrever migration Flyway V1 com as tabelas `matches` e `match_states` (colunas conforme design D4) e verificar que o backend sobe com `ddl-auto: validate` sem erros
-- [ ] 2.2 Implementar entidades JPA `Match` e `MatchState` com repositórios, e verificar com teste `@DataJpaTest` (Testcontainers) que salvar e buscar uma partida com estado funciona
+- [x] 2.2 Implementar entidades JPA `Match` e `MatchState` com repositórios, e verificar com teste `@DataJpaTest` (Testcontainers) que salvar e buscar uma partida com estado funciona
 
 ## 3. Geração de PIN e código de espectador
 
-- [ ] 3.1 Implementar gerador de código de espectador (8 caracteres, alfabeto sem `O/0/I/1`, retry em colisão de constraint única) e verificar com testes unitários cobrindo formato, alfabeto e colisão
-- [ ] 3.2 Implementar hash de PIN (SHA-256 de `pin + pepper` global via variável de ambiente) e verificar com testes unitários que o mesmo par gera o mesmo hash, pares diferentes geram hashes diferentes e o pepper vem do ambiente
+- [x] 3.1 Implementar gerador de código de espectador (8 caracteres, alfabeto sem `O/0/I/1`, retry em colisão de constraint única) e verificar com testes unitários cobrindo formato, alfabeto e colisão
+- [x] 3.2 Implementar hash de PIN (SHA-256 de `pin + pepper` global via variável de ambiente) e verificar com testes unitários que o mesmo par gera o mesmo hash, pares diferentes geram hashes diferentes e o pepper vem do ambiente
 
 ## 4. API de ciclo de vida
 
-- [ ] 4.1 Implementar `POST /api/matches` (cria partida + estado, gera PIN e código, retorna 201 com ambos) e verificar com testes os cenários de criação válida, nome ausente e formato inválido
-- [ ] 4.2 Implementar `GET /api/matches` (apenas `CREATED`/`LIVE`, sem PIN, mais recentes primeiro) e verificar com teste contendo partidas em estados mistos
-- [ ] 4.3 Implementar `GET /api/matches/{id}` com header `X-Match-Pin` e verificar com testes os casos 200, 403 (PIN inválido) e 404
-- [ ] 4.4 Implementar `GET /api/matches/watch/{code}` e verificar com testes os casos 200 e 404
-- [ ] 4.5 Implementar `POST /api/matches/{id}/start` e verificar com testes os cenários: início bem-sucedido (`CREATED`→`LIVE`, time A sacando), 409 em partida já `LIVE` e 403 com PIN inválido
+- [x] 4.1 Implementar `POST /api/matches` (cria partida + estado, gera PIN e código, retorna 201 com ambos) e verificar com testes os cenários de criação válida, nome ausente e formato inválido
+- [x] 4.2 Implementar `GET /api/matches` (apenas `CREATED`/`LIVE`, sem PIN, mais recentes primeiro) e verificar com teste contendo partidas em estados mistos
+- [x] 4.3 Implementar `GET /api/matches/{id}` com header `X-Match-Pin` e verificar com testes os casos 200, 403 (PIN inválido) e 404
+- [x] 4.4 Implementar `GET /api/matches/watch/{code}` e verificar com testes os casos 200 e 404
+- [x] 4.5 Implementar `POST /api/matches/{id}/start` e verificar com testes os cenários: início bem-sucedido (`CREATED`→`LIVE`, time A sacando), 409 em partida já `LIVE` e 403 com PIN inválido
 
 ## 5. Frontend mínimo
 
