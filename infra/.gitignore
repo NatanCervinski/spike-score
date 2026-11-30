@@ -1,0 +1,13 @@
+# Estado local e artefatos de build
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+build/
+crash.log
+.terraformrc
+terraform.rc
+
+# tfvars pode conter valores da conta real
+*.tfvars
+*.tfvars.json
