@@ -15,6 +15,7 @@ import com.spikescore.scoring.ScoringRules;
 import com.spikescore.scoring.ScoringRulesProvider;
 import com.spikescore.scoring.SetScoreHistory;
 import com.spikescore.scoring.Team;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +41,7 @@ public class MatchScoringService {
     private final RulesSnapshotCodec rulesCodec;
     private final SetScoreHistory setScoreHistory;
     private final PinHasher pinHasher;
+    private final ApplicationEventPublisher eventPublisher;
 
     public MatchScoringService(MatchRepository matchRepository,
                                MatchStateRepository stateRepository,
@@ -49,7 +51,8 @@ public class MatchScoringService {
                                ScoringRulesProvider rulesProvider,
                                RulesSnapshotCodec rulesCodec,
                                SetScoreHistory setScoreHistory,
-                               PinHasher pinHasher) {
+                               PinHasher pinHasher,
+                               ApplicationEventPublisher eventPublisher) {
         this.matchRepository = matchRepository;
         this.stateRepository = stateRepository;
         this.eventRepository = eventRepository;
@@ -59,6 +62,7 @@ public class MatchScoringService {
         this.rulesCodec = rulesCodec;
         this.setScoreHistory = setScoreHistory;
         this.pinHasher = pinHasher;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -70,7 +74,9 @@ public class MatchScoringService {
 
         List<MatchEventType.Generated> generated = engine.onPoint(state, team, rules);
         persist(matchId, generated);
-        return refresh(match, rules);
+        MatchStateResponse response = refresh(match, rules);
+        eventPublisher.publishEvent(new MatchStateChanged(match.getSpectatorCode(), response));
+        return response;
     }
 
     @Transactional
@@ -85,7 +91,9 @@ public class MatchScoringService {
                     "Cota de timeouts esgotada no set atual");
         }
         persist(matchId, List.of(engine.onTimeout(state, team, rules)));
-        return refresh(match, rules);
+        MatchStateResponse response = refresh(match, rules);
+        eventPublisher.publishEvent(new MatchStateChanged(match.getSpectatorCode(), response));
+        return response;
     }
 
     @Transactional
@@ -125,6 +133,7 @@ public class MatchScoringService {
             MatchState fresh = projectActive(matchId, rules);
             response = MatchStateResponse.from(match, fresh, setScoreHistory.read(fresh));
         }
+        eventPublisher.publishEvent(new MatchStateChanged(match.getSpectatorCode(), response));
         return response;
     }
 

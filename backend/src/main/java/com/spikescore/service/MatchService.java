@@ -10,6 +10,7 @@ import com.spikescore.repository.MatchStateRepository;
 import com.spikescore.scoring.RulesSnapshotCodec;
 import com.spikescore.scoring.ScoringRulesProvider;
 import com.spikescore.scoring.SetScoreHistory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +34,7 @@ public class MatchService {
     private final ScoringRulesProvider rulesProvider;
     private final RulesSnapshotCodec rulesCodec;
     private final SetScoreHistory setScoreHistory;
+    private final ApplicationEventPublisher eventPublisher;
 
     public MatchService(MatchRepository matchRepository,
                         MatchStateRepository stateRepository,
@@ -42,7 +44,8 @@ public class MatchService {
                         PinHasher pinHasher,
                         ScoringRulesProvider rulesProvider,
                         RulesSnapshotCodec rulesCodec,
-                        SetScoreHistory setScoreHistory) {
+                        SetScoreHistory setScoreHistory,
+                        ApplicationEventPublisher eventPublisher) {
         this.matchRepository = matchRepository;
         this.stateRepository = stateRepository;
         this.eventRepository = eventRepository;
@@ -52,6 +55,7 @@ public class MatchService {
         this.rulesProvider = rulesProvider;
         this.rulesCodec = rulesCodec;
         this.setScoreHistory = setScoreHistory;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -135,7 +139,9 @@ public class MatchService {
         // perderia o sacador inicial (estado derivado precisa de evento)
         eventRepository.save(new MatchEvent(matchId, "INITIAL_SERVE_A", null, (short) 1));
 
-        return responseFrom(match, state);
+        MatchStateResponse response = responseFrom(match, state);
+        eventPublisher.publishEvent(new MatchStateChanged(match.getSpectatorCode(), response));
+        return response;
     }
 
     private MatchStateResponse responseFrom(Match match, MatchState state) {

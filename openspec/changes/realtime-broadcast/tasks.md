@@ -26,27 +26,27 @@
 
 ## 2. Backend: broadcast pós-commit
 
-- [ ] 2.1 Adicionar dependências AWS SDK v2 (`apigatewaymanagementapi`,
+- [x] 2.1 Adicionar dependências AWS SDK v2 (`apigatewaymanagementapi`,
   `dynamodb`) ao `pom.xml` e properties `spikescore.realtime.endpoint`
   (default vazio), `.region`, `.connections-table` — verificar
   `cd backend && ./mvnw compile` sem erro
-- [ ] 2.2 Criar config condicional (mesmo padrão de `Condition` do legado,
+- [x] 2.2 Criar config condicional (mesmo padrão de `Condition` do legado,
   endpoint não-blank): beans `ApiGatewayManagementApiClient` (com
   `endpointOverride`) e `DynamoDbClient`; sem endpoint, nenhum bean é criado
   — verificar teste de contexto subindo sem a property e com ela em branco
-- [ ] 2.3 Implementar `MatchBroadcastService`: query no GSI por
+- [x] 2.3 Implementar `MatchBroadcastService`: query no GSI por
   `spectatorCode`, serialização única do `MatchStateResponse`, fan-out em
   `Executors.newVirtualThreadPerTaskExecutor()` (fire-and-forget),
   `GoneException` remove o registro, demais erros logados e engolidos;
   no-op sem endpoint — verificar testes unitários com clients mockados
   cobrindo: entrega a N conexões, remoção em `GoneException`, falha genérica
   não propaga
-- [ ] 2.4 Criar evento `MatchStateChanged(MatchStateResponse)` + listener
+- [x] 2.4 Criar evento `MatchStateChanged(MatchStateResponse)` + listener
   `@TransactionalEventListener(AFTER_COMMIT)` delegando ao broadcast, e
   publicar nos 4 fluxos (`scorePoint`, `callTimeout`, `undoLast`,
   `startMatch`) — verificar testes: evento entregue após commit e descartado
   em rollback (exceção no meio da transação)
-- [ ] 2.5 Rodar a suíte completa (`cd backend && ./mvnw test`) — verificar
+- [x] 2.5 Rodar a suíte completa (`cd backend && ./mvnw test`) — verificar
   os 56 testes existentes verdes mais os novos, sem regressão
 
 ## 3. Frontend: Arquibancada em tempo real

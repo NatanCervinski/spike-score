@@ -19,3 +19,10 @@ spikescore:
   security:
     # pepper global para o hash do PIN de admin; OBRIGATÓRIO definir em produção
     pin-pepper: ${SPIKESCORE_PIN_PEPPER:dev-only-pepper-trocar-em-producao}
+  realtime:
+    # endpoint https:// de management do API Gateway WS (output do Terraform);
+    # vazio = broadcast desligado (dev local)
+    endpoint: ${SPIKESCORE_REALTIME_ENDPOINT:}
+    region: ${AWS_REGION:us-east-1}
+    connections-table: ${SPIKESCORE_CONNECTIONS_TABLE:spikescore-ws-connections}
+    connections-index: ${SPIKESCORE_CONNECTIONS_INDEX:spectatorCode-index}
