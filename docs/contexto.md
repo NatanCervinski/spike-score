@@ -1,0 +1,64 @@
+# Contexto do projeto — visão, origem e destino
+
+Leia isto antes de qualquer outra coisa. Resume o que uma sessão anterior
+construiu e para onde o projeto quer chegar.
+
+## Por que este projeto existe
+
+Portfólio com **duplo foco**: (1) arquitetura em AWS provisionada 100% em
+Terraform com deploy automático (GitHub Actions + OIDC); (2) processo
+spec-driven com OpenSpec — o histórico de commits conta a história (proposta
+→ design → tasks → implementação), o que é sinal forte em entrevista.
+Cada decisão deve responder "escolhido, ou default?".
+
+## De onde veio
+
+Houve um projeto anterior (`~/projects/spike-score-legacy`, fora deste repo,
+intocado — serve de referência, não será copiado wholesale). Dele vieram:
+- O domínio validado (regras de vôlei) — já portado para o novo motor
+  (`ScoringEngine`), modernizado e com as regras isoladas (change 2)
+- **A arquitetura de tempo real** — a parte mais valiosa para a change 3:
+  API Gateway WebSocket (`$connect`/`$disconnect`) → lambdas Python →
+  registram conexões no backend via endpoint interno com shared secret
+  (`X-Internal-Secret`, filtro `InternalAuthFilter`) →
+  `MatchBroadcastService` faz push via SDK `apigatewaymanagementapi`,
+  apagando conexões com `GoneException`. Terraform do WS já existe lá
+  (`infra/` do legado) como ponto de partida.
+
+## Para onde vai (roadmap de onde quer chegar)
+
+1. ✅ Ciclo de vida da partida · 2. ✅ Pontuação
+3. **Tempo real** (`realtime-broadcast`): espectador vê o ponto sem
+   atualizar. Direção: reaproveitar o desenho do legado (API Gateway WS +
+   lambdas + broadcast). Decisões já tomadas em discussão: WebSocket (não
+   SSE/polling) por ser o caso de uso canônico do portfólio; push disparado
+   pelos endpoints de pontuação atuais.
+4. **Infra** (Terraform): ECS Fargate + ALB pro backend, S3+CloudFront pro
+   frontend, RDS Postgres. Estado remoto S3+DynamoDB lock. Discussão prévia
+   já fechada: ECS Fargate sobre App Runner (conta melhor a história
+   enterprise; App Runner escala a zero e é mais barato — plano B documentado).
+5. **CI/CD**: GitHub Actions com OIDC (sem access keys), plan no PR,
+   blue/green no ECS.
+6. **Observabilidade** (discussão prévia registrada): Spring Actuator +
+   Micrometer OTLP → ADOT collector sidecar → X-Ray (traces) + AMP
+   (métricas) + CloudWatch (logs) + AMG (visualização). Métricas de negócio
+   (matches_created_total, broadcast_duration) são o diferencial.
+   Stack local: collector + Jaeger + Prometheus no compose. Frontend fora
+   do tracing (decidido).
+
+## Convenções que valem sempre
+
+- Stack latest stable pinada: `openspec/config.yaml` (verificado em 28/11/2026)
+- Java 25 moderno ao portar: virtual threads p/ fan-out, record patterns,
+  sem String Templates (removida do JDK), sem previews em produção
+- UI: tema claro "caderno de jogo" — regras em `docs/design.md`
+- Testes: Testcontainers (postgres:19), MockMvc (Boot 4.2: `RestTestClient`
+  novo tem construtor quebrado; `TestRestTemplate` virou bean opcional —
+  usar `new TestRestTemplate(new RestTemplate())` + porta, ou MockMvc)
+- Erros: 403 PIN · 404 não encontrado · 409 conflito de estado/cota
+
+## Estado ao fim da sessão 1
+
+56 testes verdes, changes 1 e 2 arquivadas com specs vivas sincronizadas,
+árvore limpa. Duas revisões do usuário já incorporadas: painel autentica por
+código+PIN (id nunca era exibido) e botão "Iniciar partida" no painel.
