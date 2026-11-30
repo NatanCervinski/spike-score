@@ -71,6 +71,15 @@ frontend → E2E/docs), aguardando archive. E2E local dos 3 papéis verificado
 via API (modo polling — WebSocket real só após `terraform apply`).
 Terraform 1.17.2 instalado em `~/.local/bin` nesta sessão.
 
+**Validado na AWS real (mesma sessão):** canal aplicado em us-east-1,
+push ponta a ponta funcionando (ponto no Painel → Arquibancada vira sem
+recarregar). Fix necessário: módulo `signin` do AWS SDK no `pom.xml` — sem
+ele o SDK Java não resolve a `login_session` do `aws login` (só a CLI
+entendia; erro "signin service module must be on the class path"). Em
+produção (ECS) as credenciais virão da task role, sem essa dependência de
+credencial local. Infra segue de pé na conta para demonstração; state local
+em `infra/terraform.tfstate`; `terraform -chdir=infra destroy` desfaz tudo.
+
 ## Estado ao fim da sessão 1
 
 56 testes verdes, changes 1 e 2 arquivadas com specs vivas sincronizadas,

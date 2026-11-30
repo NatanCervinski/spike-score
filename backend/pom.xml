@@ -70,6 +70,12 @@
 			<groupId>software.amazon.awssdk</groupId>
 			<artifactId>dynamodb</artifactId>
 		</dependency>
+		<!-- resolve a login_session do `aws login` (dev local); em produção as
+		     credenciais vêm da task role do ECS -->
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>signin</artifactId>
+		</dependency>
 
 		<dependency>
 			<groupId>org.postgresql</groupId>

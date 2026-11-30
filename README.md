@@ -74,7 +74,10 @@ nenhuma infra AWS é necessária para desenvolver. Com o canal provisionado
 (`terraform -chdir=infra apply`), copie o output `client_websocket_url` para
 `frontend/.env` (ver `frontend/.env.example`) e o backend passa a empurrar
 cada ponto via WebSocket (`SPIKESCORE_REALTIME_ENDPOINT` = output
-`management_api_endpoint`).
+`management_api_endpoint`). Com o canal ligado, o backend local usa as
+credenciais AWS do ambiente — com `aws login`, o módulo `signin` do SDK
+(dependência do `pom.xml`) resolve a `login_session` automaticamente; em
+produção serão as credenciais da task role do ECS.
 
 Testes do backend (Testcontainers, não precisa do compose):
 
