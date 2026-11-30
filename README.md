@@ -87,10 +87,28 @@ Regras oficiais (sets a 25, decisivo a 15, vantagem de 2) vivem isoladas em
 `ScoringRules` e são **congeladas por partida** na criação — uma mudança de
 regulamento não afeta partidas em andamento nem exige mexer no motor.
 
-## Roadmap
+## Status e próximos passos
 
-1. Ciclo de vida da partida (criação, PIN de admin, código de espectador)
-2. Motor de pontuação (sets, tie-break, timeouts, desfazer)
+**Pronto:** ciclo de vida da partida (change 1) e pontuação completa com
+regras isoladas e congeladas por partida (change 2). Specs vivas em
+`openspec/specs/` são o contrato atual do sistema; as decisões de cada fase
+ficam no `design.md` da change arquivada em `openspec/changes/archive/`.
+
+**Próxima change:** `realtime-broadcast` — espectadores recebem o estado em
+tempo real via WebSocket (API Gateway WebSocket + Lambda), com os endpoints
+de pontuação como gatilho do push. Direção de design em `docs/design.md`.
+
+**Continuando em outra sessão:** todo o contexto vive no repo — `openspec/specs/`
+(comportamento), `docs/design.md` (identidade visual), `openspec/config.yaml`
+(stack pinada + convenções Java 25) e os `design.md` arquivados (decisões e
+alternativas rejeitadas). Rode `openspec list` e
+`openspec status --change <nome>` para o estado de qualquer change.
+
+### Roadmap restante
+
+1. ~~Ciclo de vida da partida~~ ✅
+2. ~~Motor de pontuação~~ ✅
 3. Broadcast tempo real (API Gateway WebSocket + Lambda)
-4. Infra Terraform (ECS, ALB, RDS, S3/CloudFront)
+4. Infra Terraform (ECS, ALB, S3/CloudFront)
 5. CI/CD (GitHub Actions com OIDC)
+6. Observabilidade (OTel → ADOT collector → X-Ray/AMP/AMG)
