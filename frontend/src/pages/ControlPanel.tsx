@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { MatchState } from '../types'
-import { callTimeout, getMatchById, scorePoint, undoLast } from '../api'
+import { callTimeout, openControlSession, scorePoint, undoLast } from '../api'
 
 
 export function ControlPanel() {
-  const [matchId, setMatchId] = useState('')
+  const [code, setCode] = useState('')
   const [pin, setPin] = useState('')
   const [session, setSession] = useState<{ id: number; pin: string } | null>(null)
   const [match, setMatch] = useState<MatchState | null>(null)
@@ -16,12 +16,11 @@ export function ControlPanel() {
     setError(null)
     setBusy(true)
     try {
-      const id = Number(matchId)
-      const state = await getMatchById(id, pin)
-      setSession({ id, pin })
+      const state = await openControlSession(code.trim().toUpperCase(), pin)
+      setSession({ id: state.id, pin })
       setMatch(state)
     } catch {
-      setError('Não abriu o painel. Confere o id da partida e o PIN.')
+      setError('Não abriu o painel. Confere o código da partida e o PIN.')
     } finally {
       setBusy(false)
     }
@@ -50,22 +49,24 @@ export function ControlPanel() {
         <div className="page-head">
           <h2 className="page-title">Painel do árbitro</h2>
           <p className="page-sub">
-            Entra com o id da partida e o seu PIN para pontuar, pedir tempo e
-            desfazer o último lance.
+            Entra com o código da partida e o seu PIN para pontuar, pedir tempo
+            e desfazer o último lance.
           </p>
         </div>
 
         <form className="form-grid" onSubmit={open}>
           <div className="teams-grid">
             <label>
-              <span className="field-label">Id da partida</span>
+              <span className="field-label">Código da partida</span>
               <input
                 className="field-input"
-                value={matchId}
-                onChange={(e) => setMatchId(e.target.value)}
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
                 required
-                inputMode="numeric"
-                placeholder="1"
+                maxLength={8}
+                placeholder="X7K2P9M3"
+                autoComplete="off"
+                spellCheck={false}
               />
             </label>
             <label>

@@ -92,6 +92,15 @@ public class MatchService {
     }
 
     @Transactional(readOnly = true)
+    public MatchStateResponse openControlSession(ControlSessionRequest request) {
+        Match match = matchRepository.findBySpectatorCode(request.spectatorCode())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Partida não encontrada"));
+        validatePin(match, request.adminPin());
+        return responseFrom(match, findState(match.getId()));
+    }
+
+    @Transactional(readOnly = true)
     public MatchStateResponse getMatchState(Long matchId, String pin) {
         Match match = findMatch(matchId);
         validatePin(match, pin);

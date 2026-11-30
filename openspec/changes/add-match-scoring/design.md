@@ -55,8 +55,11 @@ Partidas da change 1 sem snapshot leem as regras vigentes como default.
 Cada ação gera eventos de domínio (`POINT_A`, `SET_WON_A`, `TIMEOUT_B`,
 `SIDE_SWITCH`, `MATCH_END`). O estado é derivado por um **projector** que
 reaplica os eventos ativos (não desfeitos) usando o snapshot de regras da
-partida. `undo` marca o último evento como desfeito e re-deriva o estado por
-replay. Alternativa rejeitada: duas implementações da lógica de transição
+partida. `undo` marca como desfeito o **lote da última ação** — o sufixo da
+sequência desde o último evento `POINT_*`/`TIMEOUT_*` (inclusive) — e
+re-deriva o estado por replay; reverter só o último evento isolado quebraria
+a semântica ("desfazer o ponto" não pode desfazer primeiro a troca de lado).
+Alternativa rejeitada: duas implementações da lógica de transição
 (motor incremental + recomputo à parte), como no legado — é exatamente a
 duplicação que faz mudança de regra virar regressão.
 
@@ -87,6 +90,10 @@ timeout esgotado — alinhado a 409 = conflito de estado.)
   set atual e status refletindo o estado retornado.
 - **Arquibancada**: exibe o histórico de sets ("25×23 · 15×13") além do
   placar atual, seguindo a direção de design (`docs/design.md`).
+- **Entrada do painel (revisão pós-review)**: autenticação por **código de
+  espectador + PIN** (endpoint de sessão de controle), não por id interno —
+  o ticket mostra código e PIN, mas nunca o id, que portanto não poderia ser
+  usado pelo administrador.
 Sincronização em tempo real fica para a próxima change (polling propositalmente
 fora de escopo).
 

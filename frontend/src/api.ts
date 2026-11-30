@@ -40,7 +40,17 @@ export function getMatchByCode(code: string): Promise<MatchState> {
 }
 
 export function getMatchById(id: number, pin: string): Promise<MatchState> {
-  return request<MatchState>(`/api/matches/${id}`, { headers: auth(pin) })
+  return request<MatchState>(`/api/matches/${id}`, undefined, auth(pin))
+}
+
+export function openControlSession(
+  spectatorCode: string,
+  adminPin: string,
+): Promise<MatchState> {
+  return request<MatchState>('/api/matches/control-session', {
+    method: 'POST',
+    body: JSON.stringify({ spectatorCode, adminPin }),
+  })
 }
 
 export function scorePoint(

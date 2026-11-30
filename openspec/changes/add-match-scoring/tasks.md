@@ -31,6 +31,7 @@ o eixo: D1–D4).
 
 - [x] 5.1 Implementar o painel de controle (entrada de id + PIN uma vez; botões de ponto A/B, timeout e desfazer com estado refletido) e verificar o fluxo manual contra o backend local
 - [x] 5.2 Implementar na arquibancada a exibição do histórico de sets ("25×23 · 15×13") além do placar atual, e verificar o fluxo manual contra o backend local
+- [x] 5.3 Substituir a entrada por id no painel por autenticação de código de espectador + PIN (endpoint `POST /api/matches/control-session`), após revisão: o id nunca era exibido ao administrador; verificar com testes MockMvc os casos 200, 403 e 404 e o fluxo do painel
 
 ## 6. Verificação de integração
 

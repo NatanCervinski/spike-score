@@ -110,6 +110,31 @@ class MatchApiTest {
                 .andExpect(status().isNotFound());
     }
 
+    // --- sessão de controle por código + PIN ---
+
+    @Test
+    void sessaoDeControlePorCodigoEPin() throws Exception {
+        JsonNode criada = corpo(postMatch("Time A", "Time B", 3));
+        String code = criada.get("spectatorCode").asText();
+        String pin = criada.get("adminPin").asText();
+
+        mvc.perform(post("/api/matches/control-session")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"spectatorCode\":\"" + code + "\",\"adminPin\":\"" + pin + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(criada.get("id").asLong()));
+
+        mvc.perform(post("/api/matches/control-session")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"spectatorCode\":\"" + code + "\",\"adminPin\":\"000000\"}"))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(post("/api/matches/control-session")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"spectatorCode\":\"ZZZZ9999\",\"adminPin\":\"" + pin + "\"}"))
+                .andExpect(status().isNotFound());
+    }
+
     // --- 4.5 início ---
 
     @Test

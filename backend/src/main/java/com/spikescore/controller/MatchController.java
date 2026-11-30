@@ -1,5 +1,6 @@
 package com.spikescore.controller;
 
+import com.spikescore.dto.ControlSessionRequest;
 import com.spikescore.dto.CreateMatchRequest;
 import com.spikescore.dto.CreateMatchResponse;
 import com.spikescore.dto.MatchListItem;
@@ -34,6 +35,11 @@ public class MatchController {
     @GetMapping
     public List<MatchListItem> listMatches() {
         return matchService.listActiveMatches();
+    }
+
+    @PostMapping("/control-session")
+    public MatchStateResponse openControlSession(@Valid @RequestBody ControlSessionRequest request) {
+        return matchService.openControlSession(request);
     }
 
     @GetMapping("/{id}")

@@ -31,6 +31,10 @@ inteiro, e partidas em andamento não podem mudar de regra no meio.
   (ponto ou timeout), marcando o evento como desfeito e recomputando o estado.
 - **Troca de lado**: registrada no estado (após cada set e aos 8 pontos do
   set decisivo), sem UI de quadra nesta change.
+- **Sessão de controle por código + PIN** (acréscimo pós-revisão): o painel
+  localiza a partida com código de espectador + PIN — os dois valores que o
+  ticket já mostra — em vez de exigir o id interno, que nunca era exibido na
+  UI ao administrador.
 
 ## Capabilities
 
@@ -42,15 +46,15 @@ inteiro, e partidas em andamento não podem mudar de regra no meio.
 
 ### Modified Capabilities
 
-Nenhuma. O encerramento da partida (`CREATED`/`LIVE` → `FINISHED`) é
-comportamento novo de pontuação e pertence a `match-scoring`; o ciclo de vida
-existente (`match-lifecycle`) não muda.
+- `match-lifecycle`: nova forma de o administrador localizar a partida para
+  controle — código de espectador + PIN — sem depender do id interno.
 
 ## Impact
 
 - **Backend**: motor puro `ScoringEngine` + `ScoringRules` imutável +
   provider de regras vigentes, endpoints `POST /{id}/score`, `/{id}/timeout`,
-  `/{id}/undo`, colunas de eventos e de regras no banco (Flyway V2).
+  `/{id}/undo`, `POST /control-session`, colunas de eventos e de regras no
+  banco (Flyway V2).
 - **Frontend**: painel de controle do admin (pontuar, timeout, desfazer) e
   placar atualizado na arquibancada — ambos estáticos (sem tempo real).
 - **Banco de dados**: tabela de eventos de domínio, snapshot de regras por
