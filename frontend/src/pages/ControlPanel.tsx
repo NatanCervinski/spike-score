@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { MatchState } from '../types'
-import { callTimeout, openControlSession, scorePoint, undoLast } from '../api'
+import { callTimeout, openControlSession, scorePoint, startMatch, undoLast } from '../api'
 
 
 export function ControlPanel() {
@@ -142,43 +142,56 @@ export function ControlPanel() {
         </div>
       )}
 
-      <div className="control-grid">
-        <button
-          className="btn-point"
-          disabled={busy || match?.status !== 'LIVE'}
-          onClick={() => act(() => scorePoint(session.id, session.pin, 'A'))}
-        >
-          Ponto · {match?.teamAName ?? 'A'}
-        </button>
-        <button
-          className="btn-point"
-          disabled={busy || match?.status !== 'LIVE'}
-          onClick={() => act(() => scorePoint(session.id, session.pin, 'B'))}
-        >
-          Ponto · {match?.teamBName ?? 'B'}
-        </button>
-        <button
-          className="btn-line"
-          disabled={busy || match?.status !== 'LIVE'}
-          onClick={() => act(() => callTimeout(session.id, session.pin, 'A'))}
-        >
-          Timeout A ({timeoutsLeft(match?.timeoutsA ?? 0)} restantes)
-        </button>
-        <button
-          className="btn-line"
-          disabled={busy || match?.status !== 'LIVE'}
-          onClick={() => act(() => callTimeout(session.id, session.pin, 'B'))}
-        >
-          Timeout B ({timeoutsLeft(match?.timeoutsB ?? 0)} restantes)
-        </button>
-        <button
-          className="btn-line"
-          disabled={busy}
-          onClick={() => act(() => undoLast(session.id, session.pin))}
-        >
-          Desfazer último lance
-        </button>
-      </div>
+      {match?.status === 'CREATED' ? (
+        <div className="control-grid">
+          <button
+            className="btn-solid"
+            style={{ gridColumn: '1 / -1' }}
+            disabled={busy}
+            onClick={() => act(() => startMatch(session.id, session.pin))}
+          >
+            Iniciar partida
+          </button>
+        </div>
+      ) : (
+        <div className="control-grid">
+          <button
+            className="btn-point"
+            disabled={busy || match?.status !== 'LIVE'}
+            onClick={() => act(() => scorePoint(session.id, session.pin, 'A'))}
+          >
+            Ponto · {match?.teamAName ?? 'A'}
+          </button>
+          <button
+            className="btn-point"
+            disabled={busy || match?.status !== 'LIVE'}
+            onClick={() => act(() => scorePoint(session.id, session.pin, 'B'))}
+          >
+            Ponto · {match?.teamBName ?? 'B'}
+          </button>
+          <button
+            className="btn-line"
+            disabled={busy || match?.status !== 'LIVE'}
+            onClick={() => act(() => callTimeout(session.id, session.pin, 'A'))}
+          >
+            Timeout A ({timeoutsLeft(match?.timeoutsA ?? 0)} restantes)
+          </button>
+          <button
+            className="btn-line"
+            disabled={busy || match?.status !== 'LIVE'}
+            onClick={() => act(() => callTimeout(session.id, session.pin, 'B'))}
+          >
+            Timeout B ({timeoutsLeft(match?.timeoutsB ?? 0)} restantes)
+          </button>
+          <button
+            className="btn-line"
+            disabled={busy}
+            onClick={() => act(() => undoLast(session.id, session.pin))}
+          >
+            Desfazer último lance
+          </button>
+        </div>
+      )}
 
       {error && <p className="error-note">{error}</p>}
 

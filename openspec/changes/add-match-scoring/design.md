@@ -94,6 +94,10 @@ timeout esgotado — alinhado a 409 = conflito de estado.)
   espectador + PIN** (endpoint de sessão de controle), não por id interno —
   o ticket mostra código e PIN, mas nunca o id, que portanto não poderia ser
   usado pelo administrador.
+- **Início da partida no painel (revisão pós-review)**: botão "Iniciar
+  partida" visível quando o status é `CREATED` — o endpoint existia desde a
+  change 1, mas nenhuma tela o expunha, travando o admin em "Aguardando
+  início" com os botões de ponto desabilitados.
 Sincronização em tempo real fica para a próxima change (polling propositalmente
 fora de escopo).
 

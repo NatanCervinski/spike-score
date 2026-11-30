@@ -84,3 +84,11 @@ export function undoLast(id: number, pin: string): Promise<MatchState> {
     auth(pin),
   )
 }
+
+export function startMatch(id: number, pin: string): Promise<MatchState> {
+  return request<MatchState>(
+    `/api/matches/${id}/start`,
+    { method: 'POST' },
+    auth(pin),
+  )
+}
