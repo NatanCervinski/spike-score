@@ -51,18 +51,18 @@
 
 ## 3. Frontend: Arquibancada em tempo real
 
-- [ ] 3.1 Criar hook `useMatchWebSocket(spectatorCode)`: conecta em
+- [x] 3.1 Criar hook `useMatchWebSocket(spectatorCode)`: conecta em
   `VITE_WS_URL?spectatorCode=...`, entrega mensagens (estado completo) ao
   estado React, expõe `connected`, reconecta com backoff exponencial
   (1s → teto 30s, com jitter) — verificar `npm run lint` e `npm run build`
   limpos
-- [ ] 3.2 Integrar na `Watch.tsx`: estado inicial via REST existente,
+- [x] 3.2 Integrar na `Watch.tsx`: estado inicial via REST existente,
   atualizações pelo hook, polling REST a cada 5s enquanto desconectado ou
   sem `VITE_WS_URL` (parando ao conectar), e indicador de canal
   ("Ao vivo" / "Reconectando…") no cabeçalho do placar conforme
   `docs/design.md` — verificar `npm run build` e comportamento observado no
   dev server em modo polling
-- [ ] 3.3 Documentar `VITE_WS_URL` em `.env.example` do frontend e comentar
+- [x] 3.3 Documentar `VITE_WS_URL` em `.env.example` do frontend e comentar
   o modo polling — verificar que `npm run dev` sem a variável sobe em modo
   polling sem erros de console
 

@@ -327,6 +327,11 @@
   animation: led-blink 1.1s steps(2, start) infinite;
 }
 
+/* canal caído: âmbar fixo (sem blink) — "estamos te mantendo na linha" */
+.lamp.warn::before {
+  background: var(--signal);
+}
+
 .team-row {
   display: contents;
 }
