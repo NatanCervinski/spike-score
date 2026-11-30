@@ -28,13 +28,18 @@ intocado — serve de referência, não será copiado wholesale). Dele vieram:
 ## Para onde vai (roadmap de onde quer chegar)
 
 1. ✅ Ciclo de vida da partida · 2. ✅ Pontuação
-3. **Tempo real** (`realtime-broadcast`): espectador vê o ponto sem
-   atualizar. Direção: reaproveitar o desenho do legado (API Gateway WS +
-   lambdas + broadcast). Decisões já tomadas em discussão: WebSocket (não
-   SSE/polling) por ser o caso de uso canônico do portfólio; push disparado
-   pelos endpoints de pontuação atuais.
+3. ✅ **Tempo real** (`realtime-broadcast`): implementada. WebSocket via
+   API Gateway + lambdas Python, mas com **duas decisões novas** em relação
+   ao legado: registro de conexões direto no **DynamoDB** pelas lambdas
+   (GSI por spectatorCode, TTL 6h — sem endpoint interno nem shared secret)
+   e gatilho via `@TransactionalEventListener(AFTER_COMMIT)` (rollback
+   nunca vira push). Fan-out com client síncrono + virtual threads.
+   Arquibancada: reconnect com backoff + fallback de polling 5s.
+   Terraform do canal em `infra/` (provider aws ~> 6.0, state local por ora);
+   `apply` fica para a fase de CI/CD.
 4. **Infra** (Terraform): ECS Fargate + ALB pro backend, S3+CloudFront pro
-   frontend, RDS Postgres. Estado remoto S3+DynamoDB lock. Discussão prévia
+   frontend, RDS Postgres. Estado remoto S3+DynamoDB lock — o módulo do
+   canal WS (`infra/`) será absorvido por essa change. Discussão prévia
    já fechada: ECS Fargate sobre App Runner (conta melhor a história
    enterprise; App Runner escala a zero e é mais barato — plano B documentado).
 5. **CI/CD**: GitHub Actions com OIDC (sem access keys), plan no PR,
@@ -56,6 +61,15 @@ intocado — serve de referência, não será copiado wholesale). Dele vieram:
   novo tem construtor quebrado; `TestRestTemplate` virou bean opcional —
   usar `new TestRestTemplate(new RestTemplate())` + porta, ou MockMvc)
 - Erros: 403 PIN · 404 não encontrado · 409 conflito de estado/cota
+
+## Estado ao fim da sessão 2
+
+66 testes backend verdes (56 + 10 novos do canal), 5 testes pytest das
+lambdas, lint/build do frontend limpos, `terraform fmt/validate` limpos.
+Change `realtime-broadcast` implementada (grupos: infra → backend →
+frontend → E2E/docs), aguardando archive. E2E local dos 3 papéis verificado
+via API (modo polling — WebSocket real só após `terraform apply`).
+Terraform 1.17.2 instalado em `~/.local/bin` nesta sessão.
 
 ## Estado ao fim da sessão 1
 

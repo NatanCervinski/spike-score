@@ -68,14 +68,14 @@
 
 ## 4. Verificação integrada e documentação
 
-- [ ] 4.1 E2E local: `docker compose up -d`, backend e frontend no ar;
+- [x] 4.1 E2E local: `docker compose up -d`, backend e frontend no ar;
   criar partida, iniciar, pontuar via API/cURL e observar a Arquibancada
   atualizar (modo polling local) sem recarregar — verificar checklist manual
   dos 3 papéis (criar/painel/arquibancada)
-- [ ] 4.2 Atualizar `README.md` (arquitetura tempo real, `VITE_WS_URL`,
+- [x] 4.2 Atualizar `README.md` (arquitetura tempo real, `VITE_WS_URL`,
   status/roadmap) e `docs/contexto.md` (estado da sessão, decisões DynamoDB
   e pós-commit) — verificar comandos do README executando como escritos
-- [ ] 4.3 Rodar `openspec validate realtime-broadcast --strict` — verificar
+- [x] 4.3 Rodar `openspec validate realtime-broadcast --strict` — verificar
   validação limpa antes do archive
 
 ## Workflow follow-up
