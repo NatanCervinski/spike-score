@@ -21,6 +21,9 @@ resource "random_password" "origin_verify" {
 # task por chave (arn:...::username:: / arn:...::password::)
 resource "aws_secretsmanager_secret" "db" {
   name = "${var.project_name}/db"
+  # ciclo demo: destroy apaga na hora (sem a janela padrão de 7 dias que
+  # bloquearia o re-apply seguinte)
+  recovery_window_in_days = 0
 }
 
 resource "aws_secretsmanager_secret_version" "db" {
@@ -32,7 +35,8 @@ resource "aws_secretsmanager_secret_version" "db" {
 }
 
 resource "aws_secretsmanager_secret" "pin_pepper" {
-  name = "${var.project_name}/pin-pepper"
+  name                    = "${var.project_name}/pin-pepper"
+  recovery_window_in_days = 0
 }
 
 resource "aws_secretsmanager_secret_version" "pin_pepper" {

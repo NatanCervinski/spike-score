@@ -56,13 +56,13 @@
 
 ## 5. Frontend: S3 + CloudFront
 
-- [ ] 5.1 Criar `infra/frontend-s3.tf` (bucket privado, bloqueio público
+- [x] 5.1 Criar `infra/frontend-s3.tf` (bucket privado, bloqueio público
   total) e `infra/cloudfront.tf` (OAC, origem S3 default + origem ALB com
   header `X-Origin-Verify`, behavior `/api/*` sem cache com
   `AllViewerExceptHostHeader`, redirect-to-https, fallback SPA 403/404 →
   index.html, PriceClass_100, bucket policy só para a distribuição) —
   verificar `apply` concluído e `distribution domain` nos outputs
-- [ ] 5.2 Deploy manual do frontend: `npm run build` com `VITE_WS_URL` do
+- [x] 5.2 Deploy manual do frontend: `npm run build` com `VITE_WS_URL` do
   output + `aws s3 sync` + invalidação `/*` — verificar documentado e
   executado; site carrega na URL da distribuição
 

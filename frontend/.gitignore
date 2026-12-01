@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# envs gerados por apply (URL do canal muda a cada ciclo)
+.env
+.env.production
