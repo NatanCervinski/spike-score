@@ -62,6 +62,23 @@ intocado — serve de referência, não será copiado wholesale). Dele vieram:
   usar `new TestRestTemplate(new RestTemplate())` + porta, ou MockMvc)
 - Erros: 403 PIN · 404 não encontrado · 409 conflito de estado/cota
 
+## Estado ao fim da sessão 3
+
+Change `aws-deploy-infra` implementada: sistema completo na AWS (CloudFront
+única servindo S3 + roteando `/api/*` para ALB → ECS Fargate → RDS PG 18;
+canal WS absorvido no mesmo state). Decisões novas: **lockfile nativo do S3**
+substituiu o "DynamoDB lock" previsto (GA desde Terraform 1.10, uma tabela a
+menos); **RDS ficou no Postgres 18** (19 ainda indisponível no RDS em
+30/11/2026 — subir é trocar `db_engine_version`); ALB fechado por prefix list
+da CloudFront **+ header `X-Origin-Verify`** (testado: 403 sem, 200 com).
+State remoto em S3 (`infra/bootstrap` com state local próprio). Deploy
+manual documentado no README (imagem com tag = sha, build do frontend com
+VITE_WS_URL, s3 sync + invalidação) — é o roteiro que a change 5 automatiza.
+Ciclo demo validado na prática: destroy noturno + re-apply completo em
+~15 min — com uma pegadinha resolvida: o destroy deixa secrets **agendados
+para deleção** (janela de 7 dias) e o re-apply falha; os secrets ganharam
+`recovery_window_in_days = 0` para o destroy apagar na hora. Custos ligado 24/7: ~US$ 60–85/mês (NAT + ALB dominam).
+
 ## Estado ao fim da sessão 2
 
 66 testes backend verdes (56 + 10 novos do canal), 5 testes pytest das

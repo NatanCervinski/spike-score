@@ -68,17 +68,17 @@
 
 ## 6. Verificação de produção e documentação
 
-- [ ] 6.1 E2E em produção cobrindo os cenários da spec: site por HTTPS,
+- [x] 6.1 E2E em produção cobrindo os cenários da spec: site por HTTPS,
   HTTP→HTTPS, `/api/matches` pelo domínio da distribuição, criar/iniciar/
   pontuar partida, espectador recebendo push via wss (cliente de teste ou
   browser), redeploy da task sem perder a partida (force-new-deployment),
   ALB direto negado — verificar checklist executado item a item
-- [ ] 6.2 Atualizar README (arquitetura de produção com diagrama em texto,
+- [x] 6.2 Atualizar README (arquitetura de produção com diagrama em texto,
   custos ~US$ 60–85/mês e modo demo com destroy, comandos de deploy manual)
   e `docs/contexto.md` (estado da sessão, decisão lockfile substituindo
   DynamoDB lock, versão do PG no RDS) — verificar comandos do README
   executando como escritos
-- [ ] 6.3 Rodar `openspec validate aws-deploy-infra --strict` — verificar
+- [x] 6.3 Rodar `openspec validate aws-deploy-infra --strict` — verificar
   validação limpa antes do archive
 
 ## Workflow follow-up

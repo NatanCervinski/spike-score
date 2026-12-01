@@ -49,7 +49,7 @@ proposta, seu design e seus passos de implementação rastreáveis.
 ```
 backend/    # Spring Boot 4.2 (Java 25): API REST da partida + broadcast tempo real
 frontend/   # React 19 + Vite 8 + TypeScript 7: telas de criar, controlar e assistir
-infra/      # Terraform: canal WebSocket (API Gateway + Lambda + DynamoDB)
+infra/      # Terraform: toda a AWS (rede, RDS, ECS/ALB, CloudFront, canal WS) + bootstrap/
 lambdas/    # $connect/$disconnect do canal — registram conexões no DynamoDB
 openspec/   # specs vivas e changes (fonte da verdade do processo)
 ```
@@ -85,6 +85,67 @@ Testes do backend (Testcontainers, não precisa do compose):
 cd backend && ./mvnw test
 ```
 
+## Produção (AWS)
+
+Toda a infra é Terraform (`infra/`). Arquitetura:
+
+```
+browser ──HTTPS──> CloudFront ──┬─ /* ─────> S3 (frontend estático, privado via OAC)
+                                └─ /api/* ─> ALB ─> ECS Fargate ─> RDS Postgres
+                                    (header X-Origin-Verify)    (subnet privada)
+espectador ──wss──> API Gateway WS ─> lambdas ─> DynamoDB (registro de conexões)
+ECS Fargate ──postToConnection──> API Gateway WS (push do placar, task role mínima)
+```
+
+HTTPS termina na CloudFront (certificado default `*.cloudfront.net`); o ALB só
+aceita tráfego vindo dela (prefix list + header verificado) e o banco vive em
+subnet privada. Segredos (senha do banco, pepper do PIN) são gerados pelo
+Terraform no Secrets Manager e injetados na task por referência.
+
+### Deploy manual
+
+A change de CI/CD automatizará exatamente estes passos:
+
+```bash
+# 0. uma única vez: bucket do estado remoto (state local próprio)
+terraform -chdir=infra/bootstrap apply
+
+# 1. repositório da imagem
+terraform -chdir=infra apply -target=aws_ecr_repository.backend \
+  -target=aws_ecr_lifecycle_policy.backend
+
+# 2. build + push da imagem (tag = sha do commit)
+ECR=$(terraform -chdir=infra output -raw ecr_repository_url)
+SHA=$(git rev-parse --short HEAD)
+aws ecr get-login-password --region us-east-1 | \
+  docker login --username AWS --password-stdin "$ECR"
+docker build --platform linux/amd64 -t "$ECR:$SHA" backend/
+docker push "$ECR:$SHA"
+
+# 3. toda a infra apontando para a tag (rede, RDS, ECS, ALB, CloudFront, canal WS)
+terraform -chdir=infra apply -var backend_image_tag="$SHA"
+
+# 4. frontend (build com a URL do canal; API é same-origin via /api/*)
+echo "VITE_WS_URL=$(terraform -chdir=infra output -raw client_websocket_url)" \
+  > frontend/.env.production
+npm --prefix frontend run build
+aws s3 sync frontend/dist "s3://$(terraform -chdir=infra output -raw frontend_bucket)"
+aws cloudfront create-invalidation \
+  --distribution-id "$(terraform -chdir=infra output -raw cloudfront_distribution_id)" \
+  --paths "/*"
+
+# URL pública do sistema:
+terraform -chdir=infra output -raw cloudfront_domain_name
+```
+
+### Custo e modo demo
+
+Ligado 24/7: **~US$ 60–85/mês** (NAT Gateway ~US$ 33 e ALB ~US$ 18 dominam;
+RDS `db.t4g.micro` no free tier por 12 meses; resto em centavos). Para uso em
+demonstrações: `terraform -chdir=infra destroy` ao final de cada sessão —
+os comandos acima recriam tudo em ~15 minutos. O bucket de state
+(`infra/bootstrap`) fica de pé entre ciclos.
+
 ## Jogando uma partida
 
 1. **Criar** — aba "Criar": informe os times e o formato. Anote o código da
@@ -102,17 +163,18 @@ regulamento não afeta partidas em andamento nem exige mexer no motor.
 ## Status e próximos passos
 
 **Pronto:** ciclo de vida da partida (change 1), pontuação completa com
-regras isoladas e congeladas por partida (change 2) e broadcast em tempo real
-(change 3) — API Gateway WebSocket + lambdas com registro de conexões no
-DynamoDB (TTL), fan-out pós-commit do backend em virtual threads e
-Arquibancada com reconnect + fallback de polling. Specs vivas em
-`openspec/specs/` são o contrato atual do sistema; as decisões de cada fase
-ficam no `design.md` da change arquivada em `openspec/changes/archive/`.
+regras isoladas e congeladas por partida (change 2), broadcast em tempo real
+(change 3) e **infraestrutura de produção na AWS** (change 4) — CloudFront
+única servindo o frontend (S3 privado via OAC) e roteando `/api/*` para o
+ALB → ECS Fargate → RDS, estado do Terraform em S3 com lockfile, segredos no
+Secrets Manager. Ver seção "Produção (AWS)" para arquitetura e deploy.
+Specs vivas em `openspec/specs/` são o contrato atual do sistema; as decisões
+de cada fase ficam no `design.md` da change arquivada em
+`openspec/changes/archive/`.
 
-**Próxima change:** infra Terraform completa — ECS Fargate + ALB para o
-backend, S3 + CloudFront para o frontend, RDS Postgres e estado remoto
-(S3 + lock). O módulo do canal WebSocket (`infra/`) já existe e será
-absorvido por ela.
+**Próxima change:** CI/CD — GitHub Actions com OIDC (sem chaves de acesso),
+`plan` em PR, deploy automatizado (os comandos manuais do README viram
+jobs) e blue/green no ECS.
 
 **Continuando em outra sessão:** todo o contexto vive no repo — `openspec/specs/`
 (comportamento), `docs/design.md` (identidade visual), `openspec/config.yaml`
@@ -125,6 +187,6 @@ alternativas rejeitadas). Rode `openspec list` e
 1. ~~Ciclo de vida da partida~~ ✅
 2. ~~Motor de pontuação~~ ✅
 3. ~~Broadcast tempo real (API Gateway WebSocket + Lambda + DynamoDB)~~ ✅
-4. Infra Terraform (ECS, ALB, RDS, S3/CloudFront, estado remoto)
+4. ~~Infra Terraform (ECS, ALB, RDS, S3/CloudFront, estado remoto)~~ ✅
 5. CI/CD (GitHub Actions com OIDC)
 6. Observabilidade (OTel → ADOT collector → X-Ray/AMP/AMG)
