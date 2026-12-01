@@ -26,11 +26,11 @@
 
 ## 3. Rede, banco e segredos
 
-- [ ] 3.1 Criar `infra/network.tf`: VPC 10.0.0.0/16, 2 subnets públicas + 2
+- [x] 3.1 Criar `infra/network.tf`: VPC 10.0.0.0/16, 2 subnets públicas + 2
   privadas (2 AZs), IGW, 1 NAT Gateway, route tables e os 3 security groups
   em cadeia (ALB ← prefix list CloudFront; tasks ← ALB; RDS ← tasks) —
   verificar `terraform -chdir=infra validate` e `plan` sem erros
-- [ ] 3.2 Criar `infra/secrets.tf` (random_password do pepper e do banco,
+- [x] 3.2 Criar `infra/secrets.tf` (random_password do pepper e do banco,
   secret JSON `{username,password}`, secret do pepper) e `infra/rds.tf`
   (db.t4g.micro, subnet group privado, 20 GB gp3, backup 1 dia,
   `skip_final_snapshot`) — verificar versão do Postgres disponível
