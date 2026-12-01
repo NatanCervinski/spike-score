@@ -39,17 +39,17 @@
 
 ## 4. Compute: ECR, ECS e ALB
 
-- [ ] 4.1 Criar `infra/ecr.tf` (repositório com scan_on_push + lifecycle de
+- [x] 4.1 Criar `infra/ecr.tf` (repositório com scan_on_push + lifecycle de
   10 imagens) e publicar a primeira imagem com tag = sha curto do commit —
   verificar `aws ecr describe-images` listando a tag
-- [ ] 4.2 Criar `infra/alb.tf` (ALB internet-facing, TG :8080 com health
+- [x] 4.2 Criar `infra/alb.tf` (ALB internet-facing, TG :8080 com health
   check `/actuator/health`, listener :80 com default 403 e regra
   `X-Origin-Verify`) e `infra/ecs.tf` (cluster, task def 0,5 vCPU/1 GB com
   env + secrets por referência, service com circuit breaker, execution role
   e task role mínima `execute-api:ManageConnections` +
   `dynamodb:Query/DeleteItem` no GSI) — verificar `apply` concluído e target
   do TG `healthy` após o service subir
-- [ ] 4.3 Verificar API através do ALB com o header de origem (simulando a
+- [x] 4.3 Verificar API através do ALB com o header de origem (simulando a
   CloudFront) e o 403 sem ele — verificar `curl -H "X-Origin-Verify: ..."`
   retornando a listagem de partidas do RDS (Flyway migrou no boot) e
   `curl` sem header retornando 403
