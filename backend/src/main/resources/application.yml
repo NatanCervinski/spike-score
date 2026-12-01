@@ -15,6 +15,16 @@ spring:
 server:
   port: 8080
 
+# health check do ALB; nenhum outro endpoint de actuator é exposto
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
 spikescore:
   security:
     # pepper global para o hash do PIN de admin; OBRIGATÓRIO definir em produção

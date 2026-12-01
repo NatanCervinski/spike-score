@@ -13,12 +13,12 @@
 
 ## 2. Backend containerizável
 
-- [ ] 2.1 Adicionar `spring-boot-starter-actuator` ao `pom.xml` expondo só
+- [x] 2.1 Adicionar `spring-boot-starter-actuator` ao `pom.xml` expondo só
   `health` (`management.endpoints.web.exposure.include=health`,
   `show-details=never`) — verificar `./mvnw test` verde e
   `curl localhost:8080/actuator/health` respondendo `{"status":"UP"}` com o
   compose no ar, sem outros endpoints `/actuator/*` expostos (404)
-- [ ] 2.2 Criar `backend/Dockerfile` multi-stage (maven:3.9-eclipse-temurin-25
+- [x] 2.2 Criar `backend/Dockerfile` multi-stage (maven:3.9-eclipse-temurin-25
   → eclipse-temurin:25-jre, usuário não-root) e `backend/.dockerignore`
   (`target/`) — verificar `docker build` concluindo e
   `docker run --rm -p 8081:8080` com env vars do compose subindo healthy
