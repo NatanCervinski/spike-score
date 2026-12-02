@@ -102,9 +102,42 @@ aceita tráfego vindo dela (prefix list + header verificado) e o banco vive em
 subnet privada. Segredos (senha do banco, pepper do PIN) são gerados pelo
 Terraform no Secrets Manager e injetados na task por referência.
 
-### Deploy manual
+### CI/CD (fluxo oficial)
 
-A change de CI/CD automatizará exatamente estes passos:
+O deploy é 100% via GitHub Actions (`.github/workflows/`), autenticado na AWS
+por **OIDC** — nenhuma access key existe no repositório; cada job troca o token
+do GitHub por credenciais temporárias de uma role de escopo mínimo:
+
+```
+pull request ──> ci.yml: gates de qualidade (backend, lambdas, frontend)
+                 + terraform plan comentado no PR (só se infra/ mudou)
+
+merge na main ─> cd.yml: gates de qualidade
+                 ├─ terraform apply      (só se infra/ mudou)
+                 ├─ deploy-backend       build/push :<sha> → CodeDeploy
+                 │                       blue/green (health check → virada,
+                 │                       5 min de bake, rollback automático)
+                 └─ deploy-frontend      build → s3 sync → invalidação
+```
+
+As roles (`spikescore-ci-read` para plan, `spikescore-deploy` para
+apply/deploy) e o provider OIDC vivem em `infra/github-oidc.tf`; a role de
+deploy só é assumível da branch `main`. Configuração única no GitHub:
+variables `AWS_REGION`, `AWS_CI_READ_ROLE_ARN` e `AWS_DEPLOY_ROLE_ARN`
+(valores em `terraform output`).
+
+O service ECS usa controller `CODE_DEPLOY` com dois target groups
+(`infra/codedeploy.tf`): a versão nova sobe no green, o tráfego só vira após
+o health check, e uma versão doente reverte sozinha. O Terraform mantém
+apenas o template de bootstrap da task definition — as revisões seguintes
+são registradas pelo pipeline (a imagem em produção é sempre `:<sha do
+commit>`).
+
+### Deploy manual (contingência e bootstrap)
+
+Os passos abaixo são o bootstrap de um ciclo destroy/apply (inclui o apply
+que cria o provider OIDC e as roles do pipeline — o ovo antes da galinha) e
+o plano B se o pipeline estiver indisponível:
 
 ```bash
 # 0. uma única vez: bucket do estado remoto (state local próprio)
@@ -164,17 +197,19 @@ regulamento não afeta partidas em andamento nem exige mexer no motor.
 
 **Pronto:** ciclo de vida da partida (change 1), pontuação completa com
 regras isoladas e congeladas por partida (change 2), broadcast em tempo real
-(change 3) e **infraestrutura de produção na AWS** (change 4) — CloudFront
-única servindo o frontend (S3 privado via OAC) e roteando `/api/*` para o
-ALB → ECS Fargate → RDS, estado do Terraform em S3 com lockfile, segredos no
-Secrets Manager. Ver seção "Produção (AWS)" para arquitetura e deploy.
+(change 3), **infraestrutura de produção na AWS** (change 4) e **CI/CD com
+OIDC e blue/green** (change 5) — pipeline no GitHub Actions sem chaves de
+acesso, plan comentado em PR, apply condicionado a mudança de infra e deploy
+do backend sem indisponibilidade via CodeDeploy. Ver seção "Produção (AWS)"
+para arquitetura e deploy.
 Specs vivas em `openspec/specs/` são o contrato atual do sistema; as decisões
 de cada fase ficam no `design.md` da change arquivada em
 `openspec/changes/archive/`.
 
-**Próxima change:** CI/CD — GitHub Actions com OIDC (sem chaves de acesso),
-`plan` em PR, deploy automatizado (os comandos manuais do README viram
-jobs) e blue/green no ECS.
+**Próxima change:** Observabilidade — Spring Actuator + Micrometer OTLP →
+ADOT collector sidecar → X-Ray (traces) + AMP (métricas) + CloudWatch (logs)
++ AMG (visualização), com métricas de negócio (matches_created_total,
+broadcast_duration) como diferencial.
 
 **Continuando em outra sessão:** todo o contexto vive no repo — `openspec/specs/`
 (comportamento), `docs/design.md` (identidade visual), `openspec/config.yaml`
@@ -188,5 +223,5 @@ alternativas rejeitadas). Rode `openspec list` e
 2. ~~Motor de pontuação~~ ✅
 3. ~~Broadcast tempo real (API Gateway WebSocket + Lambda + DynamoDB)~~ ✅
 4. ~~Infra Terraform (ECS, ALB, RDS, S3/CloudFront, estado remoto)~~ ✅
-5. CI/CD (GitHub Actions com OIDC)
+5. ~~CI/CD (GitHub Actions com OIDC)~~ ✅
 6. Observabilidade (OTel → ADOT collector → X-Ray/AMP/AMG)

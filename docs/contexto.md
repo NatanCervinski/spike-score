@@ -62,7 +62,47 @@ intocado — serve de referência, não será copiado wholesale). Dele vieram:
   usar `new TestRestTemplate(new RestTemplate())` + porta, ou MockMvc)
 - Erros: 403 PIN · 404 não encontrado · 409 conflito de estado/cota
 
-## Estado ao fim da sessão 3 (handoff — leia este primeiro)
+## Estado ao fim da sessão 4 (handoff — leia este primeiro)
+
+**Change 5 (`cicd-pipeline`) proposta E implementada em código.** Artefatos
+completos em `openspec/changes/cicd-pipeline/` (proposal, specs delta de
+`deployment-pipeline` + `production-environment`, design com 6 decisões,
+20 tasks). Sessão fechou com as verificações que dependem de credencial
+**pendentes** (AWS session e gh token expirados; repo ainda sem remote no
+GitHub): `terraform plan/apply` das mudanças, PRs de validação do ci.yml,
+primeiro deploy real do cd.yml, rollback forçado (task 4.5) e E2E final.
+
+**O que existe pronto (fmt/validate/YAML verdes):**
+- `infra/github-oidc.tf`: provider OIDC do GitHub + roles `spikescore-ci-read`
+  (plan em PR; sub = pull_request + main) e `spikescore-deploy` (apply+deploys;
+  sub = só main). Policies escopadas por prefixo/ARN; `Resource "*"` só onde
+  create não é endereçável (VPC/ALB/CloudFront) — justificado em comentário.
+- `infra/codedeploy.tf` + ajustes em `alb.tf`/`ecs.tf`: TG blue (moved block,
+  sem recriar) + TG green, deployment group `ECSAllAtOnce` com bake de 5 min
+  e auto-rollback, service com controller `CODE_DEPLOY` (circuit breaker sai
+  — exclusivo do controller ECS), `ignore_changes = [task_definition]`.
+- `.github/workflows/`: `qualidade.yml` (reusável via workflow_call — gates
+  backend/lambdas/frontend), `ci.yml` (PR: gates + plan comentado via
+  github-script, comentário único com marcador), `cd.yml` (main: gates →
+  apply se infra/ mudou → deploy-backend blue/green + deploy-frontend).
+
+**Decisões novas (porquê no design da change):**
+- Dois workflows com `needs:` em vez de path filter nativo — o filtro nativo
+  vale para o workflow inteiro e quebraria o gate "qualidade antes de deploy"
+- CodeDeploy `ECSAllAtOnce` — ECS não tem canary/linear (só Lambda/EC2)
+- Terraform mantém só o template de bootstrap da task definition; o CI
+  registra as revisões (mata o drift do `backend_image_tag` a cada deploy)
+- `github_repository` default `NatanCervinski/spike-score` em
+  `infra/github-oidc.tf` — confirmar no primeiro apply
+
+**Para retomar (ordem):** 1) `aws login` + `gh auth login`; 2) criar repo no
+GitHub e dar push (o OIDC trust depende do nome exato); 3) `terraform -chdir=infra
+plan/apply` local (bootstrap das roles — último apply manual); 4) configurar
+variables no GitHub (`AWS_REGION`, `AWS_CI_READ_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN`
+— valores em `terraform output`); 5) seguir tasks 2.4 em diante (PRs de
+validação, merge, deploy real, rollback forçado, E2E).
+
+## Estado ao fim da sessão 3
 
 **Change 4 (`aws-deploy-infra`) implementada E arquivada** — spec viva
 `production-environment` sincronizada (4 specs vivas no total). Sistema
