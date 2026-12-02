@@ -9,12 +9,37 @@ resource "aws_lb" "main" {
   subnets            = aws_subnet.public[*].id
 }
 
-resource "aws_lb_target_group" "backend" {
+# Blue/green: o CodeDeploy mantém dois target groups e troca o conjunto na
+# virada (design D3). O "blue" é o TG original — o bloco moved preserva o
+# endereço no state sem recriar o recurso.
+moved {
+  from = aws_lb_target_group.backend
+  to   = aws_lb_target_group.backend_blue
+}
+
+resource "aws_lb_target_group" "backend_blue" {
   name        = "${var.project_name}-backend"
   port        = 8080
   protocol    = "HTTP"
   vpc_id      = aws_vpc.main.id
   target_type = "ip" # Fargate usa awsvpc (IP por task)
+
+  health_check {
+    path                = "/actuator/health"
+    matcher             = "200"
+    interval            = 30
+    timeout             = 5
+    healthy_threshold   = 2
+    unhealthy_threshold = 3
+  }
+}
+
+resource "aws_lb_target_group" "backend_green" {
+  name        = "${var.project_name}-backend-green"
+  port        = 8080
+  protocol    = "HTTP"
+  vpc_id      = aws_vpc.main.id
+  target_type = "ip"
 
   health_check {
     path                = "/actuator/health"
@@ -49,7 +74,7 @@ resource "aws_lb_listener_rule" "from_cloudfront" {
 
   action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.backend.arn
+    target_group_arn = aws_lb_target_group.backend_blue.arn
   }
 
   condition {

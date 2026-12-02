@@ -1,5 +1,5 @@
 variable "backend_image_tag" {
-  description = "Tag da imagem do backend no ECR (sha curto do commit no fluxo manual; 'latest' só para o primeiro bootstrap)"
+  description = "Tag inicial da imagem do backend (bootstrap; no fluxo normal o CI registra as revisões seguintes — design D4 da change cicd-pipeline)"
   type        = string
   default     = "latest"
 }
@@ -135,9 +135,16 @@ resource "aws_ecs_service" "backend" {
   desired_count   = 1
   launch_type     = "FARGATE"
 
-  deployment_circuit_breaker {
-    enable   = true
-    rollback = true
+  # blue/green é do CodeDeploy (infra/codedeploy.tf); o circuit breaker é
+  # exclusivo do controller ECS e sai junto com a troca de controller
+  deployment_controller {
+    type = "CODE_DEPLOY"
+  }
+
+  # o CI registra revisões novas da task definition a cada deploy (design D4);
+  # o Terraform só define o template de bootstrap
+  lifecycle {
+    ignore_changes = [task_definition]
   }
 
   network_configuration {
@@ -147,7 +154,7 @@ resource "aws_ecs_service" "backend" {
   }
 
   load_balancer {
-    target_group_arn = aws_lb_target_group.backend.arn
+    target_group_arn = aws_lb_target_group.backend_blue.arn
     container_name   = "backend"
     container_port   = 8080
   }
