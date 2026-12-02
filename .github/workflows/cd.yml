@@ -1,0 +1,155 @@
+# CD da main: gates de qualidade → apply de infra (só se infra/ mudou) →
+# deploy blue/green do backend + deploy do frontend.
+name: cd
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  qualidade:
+    uses: ./.github/workflows/qualidade.yml
+
+  mudancas:
+    runs-on: ubuntu-latest
+    outputs:
+      infra: ${{ steps.diff.outputs.infra }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        run: |
+          before="${{ github.event.before }}"
+          # push de branch nova ou histórico reescrito: before não existe no clone
+          if [ "$before" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$before" 2>/dev/null; then
+            before="HEAD~1"
+          fi
+          if git diff --quiet "$before"..HEAD -- infra/; then
+            echo "infra=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "infra=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  apply:
+    needs: [qualidade, mudancas]
+    if: needs.mudancas.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TF_VAR_github_repository: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init -input=false
+        working-directory: infra
+      - run: terraform apply -auto-approve -input=false
+        working-directory: infra
+
+  deploy-backend:
+    needs: [qualidade, mudancas, apply]
+    # apply pulado (sem mudança de infra) não bloqueia o deploy
+    if: ${{ !failure() && !cancelled() && needs.qualidade.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+
+      - name: Build e push da imagem (tag = sha curto do commit)
+        run: |
+          SHA="${GITHUB_SHA::7}"
+          ECR="${{ steps.ecr.outputs.registry }}/spikescore-backend"
+          echo "IMAGE=$ECR:$SHA" >> "$GITHUB_ENV"
+          docker build --platform linux/amd64 -t "$IMAGE" backend/
+          docker push "$IMAGE"
+
+      # nova revisão a partir da atual (o Terraform só mantém o template de
+      # bootstrap — design D4), trocando apenas a imagem
+      - name: Registrar revisão da task definition
+        run: |
+          aws ecs describe-task-definition --task-definition spikescore-backend \
+            --query taskDefinition > taskdef.json
+          jq --arg img "$IMAGE" '
+            .containerDefinitions[0].image = $img
+            | del(.taskDefinitionArn, .revision, .status, .requiresAttributes,
+                  .compatibilities, .registeredAt, .registeredBy, .deregisteredAt)
+          ' taskdef.json > taskdef-nova.json
+          aws ecs register-task-definition --cli-input-json file://taskdef-nova.json \
+            --query 'taskDefinition.taskDefinitionArn' --output text > taskdef-arn.txt
+          cat taskdef-arn.txt
+
+      - name: Deploy blue/green via CodeDeploy
+        run: |
+          TASKDEF=$(cat taskdef-arn.txt)
+          APPSPEC=$(jq -nc --arg td "$TASKDEF" '{
+            version: "0.0",
+            Resources: { TargetService: {
+              Type: "AWS::ECS::Service",
+              Properties: {
+                TaskDefinition: $td,
+                LoadBalancerInfo: { ContainerName: "backend", ContainerPort: 8080 }
+              }
+            }}
+          }')
+          DEPLOY_ID=$(aws deploy create-deployment \
+            --application-name spikescore-backend \
+            --deployment-group-name spikescore-backend-dg \
+            --revision revisionType=AppSpecContent,appSpecContent={content="$APPSPEC"} \
+            --query deploymentId --output text)
+          echo "deployment: $DEPLOY_ID"
+          aws deploy wait deployment-successful --deployment-id "$DEPLOY_ID"
+
+  deploy-frontend:
+    needs: [qualidade, mudancas, apply]
+    if: ${{ !failure() && !cancelled() && needs.qualidade.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TF_VAR_github_repository: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init -input=false
+        working-directory: infra
+
+      - name: Build com a URL do canal em tempo real
+        working-directory: frontend
+        run: |
+          echo "VITE_WS_URL=$(terraform -chdir=../infra output -raw client_websocket_url)" \
+            > .env.production
+          npm ci
+          npm run build
+
+      - name: Publicar no S3 e invalidar a CloudFront
+        working-directory: infra
+        run: |
+          aws s3 sync ../frontend/dist "s3://$(terraform output -raw frontend_bucket)"
+          aws cloudfront create-invalidation \
+            --distribution-id "$(terraform output -raw cloudfront_distribution_id)" \
+            --paths "/*"
