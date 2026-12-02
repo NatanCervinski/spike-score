@@ -37,13 +37,13 @@ intocado — serve de referência, não será copiado wholesale). Dele vieram:
    Arquibancada: reconnect com backoff + fallback de polling 5s.
    Terraform do canal em `infra/` (provider aws ~> 6.0, state local por ora);
    `apply` fica para a fase de CI/CD.
-4. **Infra** (Terraform): ECS Fargate + ALB pro backend, S3+CloudFront pro
-   frontend, RDS Postgres. Estado remoto S3+DynamoDB lock — o módulo do
-   canal WS (`infra/`) será absorvido por essa change. Discussão prévia
-   já fechada: ECS Fargate sobre App Runner (conta melhor a história
-   enterprise; App Runner escala a zero e é mais barato — plano B documentado).
+4. ✅ **Infra** (Terraform): ECS Fargate + ALB, S3+CloudFront, RDS Postgres
+   18, estado remoto S3 com lockfile nativo. Arquitetura e deploy manual no
+   README ("Produção (AWS)"); decisões e trade-offs no design da change
+   arquivada `2026-12-01-aws-deploy-infra`.
 5. **CI/CD**: GitHub Actions com OIDC (sem access keys), plan no PR,
-   blue/green no ECS.
+   blue/green no ECS. Insumo pronto: o deploy manual do README é a spec do
+   pipeline; o service ECS já tem circuit breaker + ALB (pronto p/ CodeDeploy).
 6. **Observabilidade** (discussão prévia registrada): Spring Actuator +
    Micrometer OTLP → ADOT collector sidecar → X-Ray (traces) + AMP
    (métricas) + CloudWatch (logs) + AMG (visualização). Métricas de negócio
@@ -62,22 +62,50 @@ intocado — serve de referência, não será copiado wholesale). Dele vieram:
   usar `new TestRestTemplate(new RestTemplate())` + porta, ou MockMvc)
 - Erros: 403 PIN · 404 não encontrado · 409 conflito de estado/cota
 
-## Estado ao fim da sessão 3
+## Estado ao fim da sessão 3 (handoff — leia este primeiro)
 
-Change `aws-deploy-infra` implementada: sistema completo na AWS (CloudFront
-única servindo S3 + roteando `/api/*` para ALB → ECS Fargate → RDS PG 18;
-canal WS absorvido no mesmo state). Decisões novas: **lockfile nativo do S3**
-substituiu o "DynamoDB lock" previsto (GA desde Terraform 1.10, uma tabela a
-menos); **RDS ficou no Postgres 18** (19 ainda indisponível no RDS em
-30/11/2026 — subir é trocar `db_engine_version`); ALB fechado por prefix list
-da CloudFront **+ header `X-Origin-Verify`** (testado: 403 sem, 200 com).
-State remoto em S3 (`infra/bootstrap` com state local próprio). Deploy
-manual documentado no README (imagem com tag = sha, build do frontend com
-VITE_WS_URL, s3 sync + invalidação) — é o roteiro que a change 5 automatiza.
-Ciclo demo validado na prática: destroy noturno + re-apply completo em
-~15 min — com uma pegadinha resolvida: o destroy deixa secrets **agendados
-para deleção** (janela de 7 dias) e o re-apply falha; os secrets ganharam
-`recovery_window_in_days = 0` para o destroy apagar na hora. Custos ligado 24/7: ~US$ 60–85/mês (NAT + ALB dominam).
+**Change 4 (`aws-deploy-infra`) implementada E arquivada** — spec viva
+`production-environment` sincronizada (4 specs vivas no total). Sistema
+completo na AWS, E2E de produção verificado item a item: site HTTPS 200,
+HTTP→301, `/api/*` same-origin via CloudFront (zero CORS), criar/iniciar/
+pontuar via domínio público, push wss recebido por cliente real (registro
+no DynamoDB → task role → postToConnection), redeploy da task sem perder
+partida (RDS), ALB inacessível direto (SG + header `X-Origin-Verify`:
+403 sem, 200 com). 66 testes backend + 5 pytest verdes.
+
+**Estado da AWS ao fechar a sessão:** infra DE PÉ em us-east-1, URL pública
+`https://d247spt8l0ovkt.cloudfront.net` (URL e id do canal WS **mudam a cada
+ciclo destroy/apply** — sempre ler de `terraform -chdir=infra output`, nunca
+hardcodar). Se foi destruída: re-apply em ~15 min seguindo o deploy manual do
+README (bootstrap já existe; bucket de state `spikescore-tfstate-184892497185`
+fica de pé entre ciclos). Custos ligado 24/7: ~US$ 60–85/mês (NAT + ALB).
+
+**Decisões novas (com porquê no design da change arquivada):**
+- Lock do state: **lockfile nativo do S3** (`use_lockfile`) — substitui o
+  "DynamoDB lock" que estava previsto aqui (GA desde TF 1.10, uma tabela a menos)
+- **RDS em Postgres 18** (19 indisponível no RDS em 30/11/2026; subir =
+  trocar `db_engine_version` em `infra/rds.tf` quando o RDS suportar)
+- Secrets com `recovery_window_in_days = 0` — o destroy padrão agenda
+  deleção por 7 dias e o re-apply FALHA ("already scheduled for deletion");
+  foi o bug real do ciclo demo
+- ALB fechado em duas camadas: prefix list da CloudFront no SG + header
+  `X-Origin-Verify` (valor no secret `origin_verify_header`, sensitive)
+- Imagem amd64 (build local é x86); Graviton fica para o CI (change 5)
+
+**Pegadinhas conhecidas:** `frontend/.env` e `.env.production` são gerados
+por ciclo (gitignored) — regerar do output após cada apply; sessão do
+`aws login` expira em 12h no meio de trabalhos longos (a change 5 elimina
+isso via OIDC); `terraform output` lê o state, então outputs novos só
+aparecem depois de um apply.
+
+**Próxima sessão → change 5 (CI/CD):** propor com `openspec-propose`.
+Insumos: os comandos manuais do README ("Deploy manual") são a especificação
+do pipeline — cada passo vira job. Decisões a tomar na proposta: OIDC
+provider + role (sem access keys), `plan` comentado em PR, apply em merge na
+main, deploy do backend (build/push/`update-service`) e do frontend
+(build/sync/invalidação), e blue/green no ECS via CodeDeploy (o service já
+nasceu pronto: circuit breaker + ALB). Ferramentas locais: Terraform 1.17.2
+em `~/.local/bin`, AWS CLI 2.38 com `aws login`.
 
 ## Estado ao fim da sessão 2
 
