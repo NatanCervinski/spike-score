@@ -35,3 +35,13 @@ output "cloudfront_distribution_id" {
   description = "ID da distribuição (para invalidação de cache no deploy do frontend)"
   value       = aws_cloudfront_distribution.main.id
 }
+
+output "ci_read_role_arn" {
+  description = "Role OIDC de leitura (plan em PR) — configurar como variable do GitHub"
+  value       = aws_iam_role.ci_read.arn
+}
+
+output "deploy_role_arn" {
+  description = "Role OIDC de escrita (apply + deploys na main) — configurar como variable do GitHub"
+  value       = aws_iam_role.deploy.arn
+}
