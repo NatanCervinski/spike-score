@@ -321,3 +321,5 @@ resource "aws_iam_role_policy" "deploy_terraform_apply" {
     ]
   })
 }
+
+# comentário de teste do PR de validação do plan — removido ao fechar o PR
