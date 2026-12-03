@@ -84,8 +84,8 @@ jobs:
       - name: Build e push da imagem (tag = sha curto do commit)
         run: |
           SHA="${GITHUB_SHA::7}"
-          ECR="${{ steps.ecr.outputs.registry }}/spikescore-backend"
-          echo "IMAGE=$ECR:$SHA" >> "$GITHUB_ENV"
+          IMAGE="${{ steps.ecr.outputs.registry }}/spikescore-backend:$SHA"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV" # para os próximos steps
           docker build --platform linux/amd64 -t "$IMAGE" backend/
           docker push "$IMAGE"
 
