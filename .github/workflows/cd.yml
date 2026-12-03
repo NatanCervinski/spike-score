@@ -107,16 +107,9 @@ jobs:
       - name: Deploy blue/green via CodeDeploy
         run: |
           TASKDEF=$(cat taskdef-arn.txt)
-          APPSPEC=$(jq -nc --arg td "$TASKDEF" '{
-            version: "0.0",
-            Resources: { TargetService: {
-              Type: "AWS::ECS::Service",
-              Properties: {
-                TaskDefinition: $td,
-                LoadBalancerInfo: { ContainerName: "backend", ContainerPort: 8080 }
-              }
-            }}
-          }')
+          # version numérico (0.0), como nos exemplos da AWS — o parser de
+          # AppSpec do CodeDeploy rejeita "0.0" como string
+          APPSPEC=$(printf '{"version":0.0,"Resources":{"TargetService":{"Type":"AWS::ECS::Service","Properties":{"TaskDefinition":"%s","LoadBalancerInfo":{"ContainerName":"backend","ContainerPort":8080}}}}' "$TASKDEF")
           REVISION=$(jq -nc --arg spec "$APPSPEC" \
             '{revisionType: "AppSpecContent", appSpecContent: {content: $spec}}')
           DEPLOY_ID=$(aws deploy create-deployment \
