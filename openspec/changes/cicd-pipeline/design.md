@@ -30,7 +30,11 @@ target group (`infra/alb.tf`). Estado remoto em S3 com lockfile
 
 `aws_iam_openid_connect_provider` para `token.actions.githubusercontent.com`
 + duas roles assumíveis apenas pelo repositório do projeto (variável nova
-`github_repository`, formato `org/repo`):
+`github_repository`, formato `org/repo`). **Ajuste descoberto na
+implementação:** desde 2025 o GitHub emite o `sub` no formato imutável
+`repo:<owner>@<ownerId>/<repo>@<repoId>:<contexto>` — a trust usa esse
+formato (variáveis `github_owner_id`/`github_repository_id`), que é imune a
+renomeação e recriação do repositório:
 
 - **`spikescore-ci-read`** (plan em PR): trust com
   `sub = repo:<org>/<repo>:pull_request` e `:ref:refs/heads/main`. Política:
