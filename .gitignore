@@ -25,6 +25,7 @@ crash.log
 # Ambiente / segredos
 .env
 .env.*
+!.env.example
 
 # IDE / SO
 .idea/
