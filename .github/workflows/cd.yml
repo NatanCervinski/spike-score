@@ -117,10 +117,12 @@ jobs:
               }
             }}
           }')
+          REVISION=$(jq -nc --arg spec "$APPSPEC" \
+            '{revisionType: "AppSpecContent", appSpecContent: {content: $spec}}')
           DEPLOY_ID=$(aws deploy create-deployment \
             --application-name spikescore-backend \
             --deployment-group-name spikescore-backend-dg \
-            --revision revisionType=AppSpecContent,appSpecContent={content="$APPSPEC"} \
+            --revision "$REVISION" \
             --query deploymentId --output text)
           echo "deployment: $DEPLOY_ID"
           aws deploy wait deployment-successful --deployment-id "$DEPLOY_ID"
