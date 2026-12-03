@@ -9,6 +9,21 @@ variable "github_repository" {
   default     = "NatanCervinski/spike-score"
 }
 
+# Desde 2025 o GitHub emite o sub no formato imutável
+# repo:<owner>@<ownerId>/<repo>@<repoId>:<contexto> — imune a renomeação e
+# recriação de repositório (gh api users/<owner> e repos/<owner>/<repo> → id)
+variable "github_owner_id" {
+  description = "ID numérico do dono do repositório (claim sub imutável do OIDC)"
+  type        = string
+  default     = "53199974"
+}
+
+variable "github_repository_id" {
+  description = "ID numérico do repositório (claim sub imutável do OIDC)"
+  type        = string
+  default     = "1481429377"
+}
+
 resource "aws_iam_openid_connect_provider" "github" {
   url            = "https://token.actions.githubusercontent.com"
   client_id_list = ["sts.amazonaws.com"]
@@ -17,12 +32,13 @@ resource "aws_iam_openid_connect_provider" "github" {
 }
 
 locals {
+  repo_claim = "repo:${split("/", var.github_repository)[0]}@${var.github_owner_id}/${split("/", var.github_repository)[1]}@${var.github_repository_id}"
   ci_role_subjects = [
-    "repo:${var.github_repository}:pull_request",
-    "repo:${var.github_repository}:ref:refs/heads/main",
+    "${local.repo_claim}:pull_request",
+    "${local.repo_claim}:ref:refs/heads/main",
   ]
   deploy_role_subjects = [
-    "repo:${var.github_repository}:ref:refs/heads/main",
+    "${local.repo_claim}:ref:refs/heads/main",
   ]
   state_bucket_arn = "arn:aws:s3:::spikescore-tfstate-${data.aws_caller_identity.current.account_id}"
 }

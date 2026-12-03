@@ -21,7 +21,7 @@ resource "aws_iam_role" "codedeploy" {
 }
 
 resource "aws_iam_role_policy_attachment" "codedeploy_ecs" {
-  role       = aws_iam_role.codedeploy.name
+  role = aws_iam_role.codedeploy.name
   # exceção de path: esta policy fica na raiz, sem o prefixo service-role/
   policy_arn = "arn:aws:iam::aws:policy/AWSCodeDeployRoleForECS"
 }
