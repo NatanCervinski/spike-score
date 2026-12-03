@@ -79,3 +79,5 @@ não fonte de inspiração. Direção nova nasce do domínio, não da lista.
 |---|---|---|
 | 2026-11-29 | Navy neon → preto âmbar LED | 1ª iteração anti-slop; depois auditada como cluster "near-black + acento" |
 | 2026-11-29 | Preto âmbar → claro caderno de jogo | Cluster near-black + labels caixa-alta são tells nomeados; dark mode domina 34,7% das páginas; claro azul-encabeçado é raro e codificado por função |
+
+<!-- linha de teste do PR de validação do CI — removida ao fechar o PR -->
