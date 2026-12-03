@@ -5,14 +5,14 @@
 - [x] 1.1 Criar `infra/github-oidc.tf`: `aws_iam_openid_connect_provider` para `token.actions.githubusercontent.com` (audience `sts.amazonaws.com`) e variável `github_repository` (formato `org/repo`); verificar com `terraform -chdir=infra fmt -check` e `validate`
 - [x] 1.2 Criar role `spikescore-ci-read` com trust restrito ao repo (`sub` = `repo:<org>/<repo>:pull_request` e `:ref:refs/heads/main`) e política de leitura (describe/list/get + `s3:GetObject` no bucket de state); verificar policy renderizada em `terraform plan`
 - [x] 1.3 Criar role `spikescore-deploy` com trust somente `ref:refs/heads/main` e políticas de escrita mínimas (ECR push, ECS, CodeDeploy, S3 frontend + CloudFront invalidation, IAM/recursos do projeto para o apply, state read/write com lock); verificar em `terraform plan` que nenhuma policy usa `*` em Resource quando há ARN específico possível
-- [ ] 1.4 Adicionar outputs dos ARNs das duas roles em `infra/outputs.tf`; verificar com `terraform output` após apply
+- [x] 1.4 Adicionar outputs dos ARNs das duas roles em `infra/outputs.tf`; verificar com `terraform output` após apply
 
 ## 2. Terraform — Blue/green (CodeDeploy)
 
 - [x] 2.1 Criar `aws_lb_target_group.backend_green` em `infra/alb.tf` (mesma config do blue) e renomear referências para deixar explícito que o atual é o blue; verificar `terraform plan` sem recriação do TG atual
 - [x] 2.2 Criar `infra/codedeploy.tf`: `aws_codedeploy_app` (platform ECS), service role com policy `AWSCodeDeployRoleForECS` e `aws_codedeploy_deployment_group` com `CodeDeployDefault.ECSAllAtOnce`, `termination_wait_time_in_minutes = 5` e auto-rollback em falha e stop; verificar `terraform validate`
 - [x] 2.3 Alterar `aws_ecs_service.backend`: `deployment_controller { type = "CODE_DEPLOY" }`, remover `deployment_circuit_breaker`, adicionar `lifecycle { ignore_changes = [task_definition] }`; verificar `terraform plan` mostra update in-place (sem destroy do service)
-- [ ] 2.4 Aplicar manualmente (`terraform -chdir=infra apply`) e verificar: service atualizado sem downtime (`curl` na URL pública responde 200 durante e após o apply) e deployment group visível no console/CLI (`aws deploy get-deployment-group`)
+- [x] 2.4 Aplicar manualmente (`terraform -chdir=infra apply`) e verificar: service atualizado sem downtime (`curl` na URL pública responde 200 durante e após o apply) e deployment group visível no console/CLI (`aws deploy get-deployment-group`)
 
 ## 3. Workflow CI (pull request)
 
