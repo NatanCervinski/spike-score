@@ -81,60 +81,13 @@ resource "aws_iam_role" "ci_read" {
   assume_role_policy = data.aws_iam_policy_document.github_oidc_trust["ci-read"].json
 }
 
-# Leitura ampla de describe/list/get: o que `terraform plan` (refresh)
-# precisa para enxergar o estado real dos recursos. Actions de leitura não
-# oferecem resource-level útil na maioria dos serviços — Resource "*" aqui é
-# leitura, não escrita.
-resource "aws_iam_role_policy" "ci_read" {
-  name = "${var.project_name}-ci-read"
-  role = aws_iam_role.ci_read.id
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid    = "RefreshDoTerraform"
-        Effect = "Allow"
-        Action = [
-          "ec2:Describe*",
-          "elasticloadbalancing:Describe*",
-          "ecs:Describe*", "ecs:List*",
-          "ecr:Describe*", "ecr:List*",
-          "rds:Describe*", "rds:List*",
-          "cloudfront:Get*", "cloudfront:List*",
-          "dynamodb:Describe*", "dynamodb:List*",
-          "lambda:Get*", "lambda:List*",
-          "apigateway:GET",
-          "secretsmanager:Describe*", "secretsmanager:List*",
-          "codedeploy:Get*", "codedeploy:List*",
-          "logs:Describe*",
-          "iam:Get*", "iam:List*",
-        ]
-        Resource = "*"
-      },
-      {
-        Sid      = "EstadoRemotoLeitura"
-        Effect   = "Allow"
-        Action   = ["s3:ListBucket"]
-        Resource = local.state_bucket_arn
-      },
-      {
-        Sid      = "EstadoRemotoObjetos"
-        Effect   = "Allow"
-        Action   = ["s3:GetObject"]
-        Resource = "${local.state_bucket_arn}/*"
-      },
-      {
-        Sid    = "FrontendLeitura"
-        Effect = "Allow"
-        Action = ["s3:ListBucket", "s3:GetObject"]
-        Resource = [
-          aws_s3_bucket.frontend.arn,
-          "${aws_s3_bucket.frontend.arn}/*",
-        ]
-      }
-    ]
-  })
+# Baseline de leitura mantida pela AWS: o refresh do `terraform plan` lê
+# dezenas de serviços (Describe/Get/List) e uma policy manual vira
+# whack-a-mole a cada recurso novo. ReadOnlyAccess NÃO inclui
+# secretsmanager:GetSecretValue — valores de segredos ficam fora do plan.
+resource "aws_iam_role_policy_attachment" "ci_read_readonly" {
+  role       = aws_iam_role.ci_read.name
+  policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
 }
 
 # ---------- role de escrita: apply + deploys (somente main) ----------
@@ -142,6 +95,14 @@ resource "aws_iam_role_policy" "ci_read" {
 resource "aws_iam_role" "deploy" {
   name               = "${var.project_name}-deploy"
   assume_role_policy = data.aws_iam_policy_document.github_oidc_trust["deploy"].json
+}
+
+# O apply também passa pela fase de refresh (as mesmas leituras do plan);
+# a baseline ReadOnlyAccess cobre essas leituras account-level que não são
+# endereçáveis por recurso (logs:DescribeLogGroups etc.)
+resource "aws_iam_role_policy_attachment" "deploy_readonly" {
+  role       = aws_iam_role.deploy.name
+  policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
 }
 
 # Passos de deploy do pipeline — todos escopados aos ARNs do projeto.

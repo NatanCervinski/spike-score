@@ -6,6 +6,12 @@ on:
   push:
     branches: [main]
 
+# um deploy por vez: o CodeDeploy aceita um deployment em andamento por
+# deployment group; runs concorrentes enfileiram em vez de colidir
+concurrency:
+  group: cd-main
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
