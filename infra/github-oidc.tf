@@ -90,6 +90,23 @@ resource "aws_iam_role_policy_attachment" "ci_read_readonly" {
   policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
 }
 
+# O refresh de aws_secretsmanager_secret_version chama GetSecretValue, que o
+# ReadOnlyAccess exclui de propósito. Escopo: só os segredos do projeto — os
+# mesmos valores já estão no state, que esta role lê via S3 de qualquer forma.
+resource "aws_iam_role_policy" "ci_read_secrets" {
+  name = "${var.project_name}-ci-read-secrets"
+  role = aws_iam_role.ci_read.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["secretsmanager:GetSecretValue"]
+      Resource = "arn:aws:secretsmanager:${var.aws_region}:${data.aws_caller_identity.current.account_id}:secret:${var.project_name}/*"
+    }]
+  })
+}
+
 # ---------- role de escrita: apply + deploys (somente main) ----------
 
 resource "aws_iam_role" "deploy" {
