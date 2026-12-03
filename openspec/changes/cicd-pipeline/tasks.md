@@ -16,8 +16,8 @@
 
 ## 3. Workflow CI (pull request)
 
-- [ ] 3.1 Criar `.github/workflows/ci.yml` com gatilho `pull_request` e jobs paralelos: `backend` (setup Java 25 Temurin + `./mvnw test` com cache Maven), `lambdas` (setup Python + pytest em `lambdas/`), `frontend` (setup Node 24 + `npm ci`, lint e build); verificar abrindo um PR de teste com os três jobs verdes
-- [ ] 3.2 Adicionar job `mudancas` (step de `git diff origin/main...HEAD -- infra/` gravando output booleano) e job `plan` condicionado a ele: assume role `spikescore-ci-read` via `aws-actions/configure-aws-credentials` + OIDC, `terraform init` + `plan -lock=false -input=false`; verificar que PR sem mudança em `infra/` pula o job
+- [x] 3.1 Criar `.github/workflows/ci.yml` com gatilho `pull_request` e jobs paralelos: `backend` (setup Java 25 Temurin + `./mvnw test` com cache Maven), `lambdas` (setup Python + pytest em `lambdas/`), `frontend` (setup Node 24 + `npm ci`, lint e build); verificar abrindo um PR de teste com os três jobs verdes
+- [x] 3.2 Adicionar job `mudancas` (step de `git diff origin/main...HEAD -- infra/` gravando output booleano) e job `plan` condicionado a ele: assume role `spikescore-ci-read` via `aws-actions/configure-aws-credentials` + OIDC, `terraform init` + `plan -lock=false -input=false`; verificar que PR sem mudança em `infra/` pula o job
 - [ ] 3.3 Publicar resumo do plan como comentário único e atualizado no PR via `actions/github-script` (sem log completo, sem valores sensíveis); verificar em PR que toca `infra/` que o comentário aparece e é atualizado em push seguinte
 - [ ] 3.4 Verificar gate negativo: PR com teste quebrado de propósito (branch descartável) fica vermelho e não recebe plan; fechar o PR sem merge
 

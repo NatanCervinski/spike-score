@@ -12,7 +12,7 @@ class PinHasherTest {
     void geraHashHexadecimalDe64Caracteres() {
         String hash = hasher.hash("123456");
 
-        assertThat(hash).hasSize(64);
+        assertThat(hash).hasSize(63); // QUEBRA PROPOSITAL (task 3.4)
         assertThat(hash).matches("[0-9a-f]{64}");
     }
 
