@@ -37,9 +37,10 @@ resource "aws_codedeploy_deployment_group" "backend" {
     events  = ["DEPLOYMENT_FAILURE", "DEPLOYMENT_STOP_ON_REQUEST"]
   }
 
+  # o bloco é obrigatório na API; com a rota de teste (alb.tf) o green passa
+  # no health check em ~2 min e a virada ocorre sozinha. Se o green não
+  # ficar saudável em 10 min, o deploy para e o auto-rollback reverte.
   blue_green_deployment_config {
-    # versão nova precisa ficar saudável em até 10 min, senão o deploy para
-    # (e o auto-rollback devolve o tráfego à versão anterior)
     deployment_ready_option {
       action_on_timeout    = "STOP_DEPLOYMENT"
       wait_time_in_minutes = 10
@@ -65,6 +66,9 @@ resource "aws_codedeploy_deployment_group" "backend" {
     target_group_pair_info {
       prod_traffic_route {
         listener_arns = [aws_lb_listener.http.arn]
+      }
+      test_traffic_route {
+        listener_arns = [aws_lb_listener.test.arn]
       }
       # convenção do provider: primeiro target_group = produção (blue),
       # segundo = replacement (green)

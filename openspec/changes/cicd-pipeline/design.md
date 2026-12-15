@@ -77,25 +77,33 @@ Terraform (`infra/codedeploy.tf` novo + ajustes):
   com `deployment_config_name = "CodeDeployDefault.ECSAllAtOnce"`,
   `termination_wait_time_in_minutes = 5` (janela de bake para rollback
   manual rápido) e `auto_rollback` em falha e em stop.
-- Segundo target group `spikescore-backend-green` (mesma config do atual,
-  que vira o "blue"); listener rule passa a apontar para o blue via
-  `forward` com os dois TGs? **Não** — no blue/green de ECS o listener de
-  produção aponta para o TG blue e o CodeDeploy troca os TG sets na virada;
-  basta declarar o TG green e referenciá-lo no deployment group.
+- Segundo target group `spikescore-backend-green` (o original vira o "blue",
+  preservado via `moved`). O listener de produção (80) aponta para o blue; o
+  CodeDeploy reescreve a regra na virada. Um **segundo listener na porta
+  8080** (`aws_lb_listener.test`) aponta para o green e é referenciado como
+  `test_traffic_route`: a API exige rota de teste distinta da de produção, e
+  sem listener/regra o ALB deixa os targets green em `unused` (sem health
+  check). O SG do ALB só abre a porta 80 — a 8080 é inacessível de fora.
+- `deployment_ready_option` com `STOP_DEPLOYMENT` em 10 min: o bloco é
+  obrigatório na API. **O que destrava a virada é a rota de teste** — sem
+  ela o green nunca ficava saudável e o Ready estourava o timeout (visto na
+  implementação); com ela, o green fica saudável em ~2 min e vira sozinho.
 - Service ECS: `deployment_controller { type = "CODE_DEPLOY" }`.
   **O circuit breaker sai** — é exclusivo do controller ECS (rolling) e
-  o auto-rollback do CodeDeploy assume o papel.
-- Service role do CodeDeploy: `AWSLambda…` não — policy gerenciada
-  `AWSCodeDeployRoleForECS`.
+  o auto-rollback do CodeDeploy assume o papel. `lifecycle.ignore_changes`
+  cobre `task_definition` **e `load_balancer`**: após a virada, o service
+  passa a apontar para o TG green e o ECS rejeita UpdateService de LB em
+  controller CODE_DEPLOY.
+- Service role do CodeDeploy: policy gerenciada `AWSCodeDeployRoleForECS`
+  (ARN na raiz `arn:aws:iam::aws:policy/...`, sem o path `service-role/`).
 
-Pipeline (`deploy-backend`): `docker build` amd64 → push `:<sha>` →
-`aws ecs describe-task-definition` + render da nova revisão com a imagem
-nova (actions oficiais `amazon-ecs-render-task-definition` +
-`amazon-ecs-deploy-task-definition` não servem sozinhas: com controller
-CODE_DEPLOY o deploy é do CodeDeploy) → `aws deploy create-deployment` com
-AppSpec ECS inline (task definition nova, container `backend`, porta 8080).
-O job aguarda o fim do deploy (`aws deploy wait deployment-successful`) —
-falha de saúde vira rollback automático e job vermelho.
+Pipeline (`deploy-backend`): `docker build` amd64 → push `:<sha>` → nova
+revisão da task definition a partir da atual (`describe` + `register`) →
+`aws deploy create-deployment` com AppSpec ECS inline **em YAML, com
+`Resources` como lista** (`- TargetService:`) — mapa ou JSON são rejeitados
+com "not well-formed yaml". O job aguarda `aws deploy wait
+deployment-successful` — falha de saúde vira rollback automático e job
+vermelho.
 
 *Alternativa rejeitada:* canary/linear — o CodeDeploy não oferece tráfego
 gradual para ECS (só Lambda/EC2); all-at-once com health check + bake é o

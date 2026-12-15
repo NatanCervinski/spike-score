@@ -141,10 +141,11 @@ resource "aws_ecs_service" "backend" {
     type = "CODE_DEPLOY"
   }
 
-  # o CI registra revisões novas da task definition a cada deploy (design D4);
-  # o Terraform só define o template de bootstrap
+  # o CI registra revisões novas da task definition a cada deploy (design D4)
+  # e o CodeDeploy troca o target group do service a cada virada blue/green —
+  # os dois saem do controle do Terraform
   lifecycle {
-    ignore_changes = [task_definition]
+    ignore_changes = [task_definition, load_balancer]
   }
 
   network_configuration {

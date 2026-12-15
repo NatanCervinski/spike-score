@@ -84,3 +84,18 @@ resource "aws_lb_listener_rule" "from_cloudfront" {
     }
   }
 }
+
+# Listener de teste do blue/green (porta 8080): existe para o ALB health-checar
+# os targets green continuamente. A API do CodeDeploy exige test_traffic_route
+# distinto de prod_traffic_route, e sem regra/listener o green fica 'unused'.
+# O SG do ALB só libera a porta 80 — nem a CloudFront alcança esta porta.
+resource "aws_lb_listener" "test" {
+  load_balancer_arn = aws_lb.main.arn
+  port              = 8080
+  protocol          = "HTTP"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.backend_green.arn
+  }
+}
