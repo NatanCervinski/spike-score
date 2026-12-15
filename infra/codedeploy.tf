@@ -81,4 +81,13 @@ resource "aws_codedeploy_deployment_group" "backend" {
       }
     }
   }
+
+  # O CodeDeploy INVERTE o par (blue↔green) no próprio deployment group a
+  # cada virada bem-sucedida. Se o Terraform reaplicar (blue, green) quando o
+  # service já está no green, o próximo deploy aborta com
+  # ELASTIC_LOAD_BALANCING_INVALID ("Primary taskset target group must be
+  # behind listener"). Aqui o par só é seed no bootstrap.
+  lifecycle {
+    ignore_changes = [load_balancer_info]
+  }
 }

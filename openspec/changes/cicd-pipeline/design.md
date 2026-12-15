@@ -89,6 +89,12 @@ Terraform (`infra/codedeploy.tf` novo + ajustes):
   modo manual (espera `continue-deployment` no estado `Ready` e aborta no
   fim da janela — visto na prática); `CONTINUE_DEPLOYMENT` faz a virada
   assim que o green está pronto, e o listener de teste garante a saúde.
+- **`ignore_changes = [load_balancer_info]` no deployment group** (e
+  `[action]` na regra de produção do listener): o CodeDeploy inverte o par
+  `(produção, replacement)` no próprio deployment group e reescreve a regra a
+  cada virada. Sem isso, um `terraform apply` posterior resetaria tudo para
+  `blue` com o service no `green` e o deploy seguinte abortaria com
+  `ELASTIC_LOAD_BALANCING_INVALID` (visto na implementação).
 - Service ECS: `deployment_controller { type = "CODE_DEPLOY" }`.
   **O circuit breaker sai** — é exclusivo do controller ECS (rolling) e
   o auto-rollback do CodeDeploy assume o papel. `lifecycle.ignore_changes`

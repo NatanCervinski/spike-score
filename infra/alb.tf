@@ -83,6 +83,12 @@ resource "aws_lb_listener_rule" "from_cloudfront" {
       values           = [random_password.origin_verify.result]
     }
   }
+
+  # ação forward aponta para blue ou green conforme a última virada do
+  # CodeDeploy — o Terraform só define o alvo inicial no bootstrap
+  lifecycle {
+    ignore_changes = [action]
+  }
 }
 
 # Listener de teste do blue/green (porta 8080): existe para o ALB health-checar
