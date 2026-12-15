@@ -37,13 +37,14 @@ resource "aws_codedeploy_deployment_group" "backend" {
     events  = ["DEPLOYMENT_FAILURE", "DEPLOYMENT_STOP_ON_REQUEST"]
   }
 
-  # o bloco é obrigatório na API; com a rota de teste (alb.tf) o green passa
-  # no health check em ~2 min e a virada ocorre sozinha. Se o green não
-  # ficar saudável em 10 min, o deploy para e o auto-rollback reverte.
+  # CONTINUE_DEPLOYMENT = virada automática assim que o green está pronto.
+  # STOP_DEPLOYMENT + waitTimeInMinutes transforma o Ready num gate MANUAL
+  # (espera continue-deployment por N min antes de abortar — visto na prática).
+  # O green já chega saudável porque o listener de teste (8080) health-checa
+  # o TG green desde o registro do target.
   blue_green_deployment_config {
     deployment_ready_option {
-      action_on_timeout    = "STOP_DEPLOYMENT"
-      wait_time_in_minutes = 10
+      action_on_timeout = "CONTINUE_DEPLOYMENT"
     }
 
     terminate_blue_instances_on_deployment_success {

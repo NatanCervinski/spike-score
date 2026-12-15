@@ -84,10 +84,11 @@ Terraform (`infra/codedeploy.tf` novo + ajustes):
   `test_traffic_route`: a API exige rota de teste distinta da de produção, e
   sem listener/regra o ALB deixa os targets green em `unused` (sem health
   check). O SG do ALB só abre a porta 80 — a 8080 é inacessível de fora.
-- `deployment_ready_option` com `STOP_DEPLOYMENT` em 10 min: o bloco é
-  obrigatório na API. **O que destrava a virada é a rota de teste** — sem
-  ela o green nunca ficava saudável e o Ready estourava o timeout (visto na
-  implementação); com ela, o green fica saudável em ~2 min e vira sozinho.
+- `deployment_ready_option { action_on_timeout = "CONTINUE_DEPLOYMENT" }`:
+  o bloco é obrigatório na API. `STOP_DEPLOYMENT` com `waitTimeInMinutes` é o
+  modo manual (espera `continue-deployment` no estado `Ready` e aborta no
+  fim da janela — visto na prática); `CONTINUE_DEPLOYMENT` faz a virada
+  assim que o green está pronto, e o listener de teste garante a saúde.
 - Service ECS: `deployment_controller { type = "CODE_DEPLOY" }`.
   **O circuit breaker sai** — é exclusivo do controller ECS (rolling) e
   o auto-rollback do CodeDeploy assume o papel. `lifecycle.ignore_changes`
