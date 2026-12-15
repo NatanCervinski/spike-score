@@ -14,7 +14,5 @@ WORKDIR /app
 RUN useradd --system --uid 10001 --no-create-home spikescore
 USER spikescore
 COPY --from=build /app/target/*.jar app.jar
-# QUEBRA PROPOSITAL (task 4.5): sobe na 9999, health check bate na 8080
-ENV SERVER_PORT=9999
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
